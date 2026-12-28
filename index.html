@@ -163,8 +163,17 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes wag{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
 
+.editor fieldset p{margin:4px 0;color:var(--muted)}
+@media (min-width:761px){
+  #app.lefty{grid-template-columns:256px minmax(0,1fr) 52px;grid-template-areas:"top top top" "opts opts opts" "side stage tools"}
+  .lefty .side{border-left:0;border-right:1px solid var(--line)}
+  .lefty .tools{border-right:0;border-left:1px solid var(--line)}
+  .lefty .library{justify-self:end}
+}
+
 @media (max-width:760px){
-  .top .btn{width:30px}
+  .top .btn{width:28px}
+  .brand{font-size:14px!important;margin-right:0!important}
   .library{position:fixed;left:0;right:0;bottom:calc(51px + env(safe-area-inset-bottom));margin:0;width:auto;max-height:62%;border-radius:12px 12px 0 0}
   .brushpick{min-width:0}
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "opts" "stage" "tools"}
@@ -194,6 +203,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
   <symbol id="i-rect" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/></symbol>
   <symbol id="i-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="7"/></symbol>
   <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 15l9-10 7 6-8 9H8l-4-5zM9 10l7 6M12 20h8"/></symbol>
   <symbol id="i-smudge" viewBox="0 0 24 24"><path d="M10 13V5a2 2 0 014 0v6l4 1.5a2.5 2.5 0 011.5 3L18 21h-7l-5-6 1.5-1.5L10 15"/></symbol>
@@ -233,6 +243,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     <span class="sep"></span>
     <button class="btn" id="exit" aria-label="Exit" title="Exit"><svg class="i"><use href="#i-exit"/></svg></button>
     <button class="btn" id="export" aria-label="Save as PNG" title="Save as PNG (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg></button>
+    <button class="btn" id="settings" aria-label="Settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
     <claude-share></claude-share>
   </header>
 
@@ -242,8 +253,6 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     <label id="optSize">Size <input type="range" id="size" min="0" max="100"><output id="sizeOut"></output></label>
     <label id="optOpacity"><span id="opacityLabel">Opacity</span> <input type="range" id="opacity" min="1" max="100"><output id="opacityOut"></output></label>
     <label id="optSmooth">Smoothing <input type="range" id="smooth" min="0" max="95"><output id="smoothOut"></output></label>
-    <label id="optPressure"><input type="checkbox" id="pressure"> Pen pressure</label>
-    <label id="optFinger"><input type="checkbox" id="finger"> Finger draws</label>
     <label id="optTol">Tolerance <input type="range" id="tolerance" min="0" max="128"><output id="tolOut"></output></label>
     <label id="optAll"><input type="checkbox" id="sampleAll"> Read all layers</label>
     <label id="optPerfect"><input type="checkbox" id="perfect"> Pixel-perfect</label>
@@ -350,7 +359,8 @@ const allBrushes = () => [...BUILT_IN, ...myBrushes];
 const findBrush = id => allBrushes().find(b => b.id === id);
 
 const S = {tool:'brush', brush:'ink', eraserBrush:'hard', color:'#23306b', smooth:35, pressure:true, finger:true, tolerance:32,
-  sampleAll:true, mirror:false, recent:[], use:{}, perfect:true, filled:false, grid:true};
+  sampleAll:true, mirror:false, recent:[], use:{}, perfect:true, filled:false, grid:true,
+  theme:'system', lefty:false, outline:true, tapUndo:true, rotate:true, curve:1, mochi:true, undoSteps:60};
 try { Object.assign(S, JSON.parse(localStorage.getItem('paripaint.settings')) || {}); } catch {}
 // settings saved before the brush library had one tool per brush
 const OLD_BRUSH_TOOLS = ['ink', 'pencil', 'marker', 'nib', 'air'];
@@ -861,7 +871,7 @@ function pickAt(q) {
 function push(entry) {
   undoStack.push(entry); redoStack = [];
   let bytes = undoStack.reduce((n, e) => n + e.bytes, 0);
-  while (undoStack.length > 1 && (undoStack.length > 60 || bytes > 220e6)) bytes -= undoStack.shift().bytes;
+  while (undoStack.length > 1 && (undoStack.length > S.undoSteps || bytes > 220e6)) bytes -= undoStack.shift().bytes;
 }
 function pushPixels(layer, r, before) {
   const after = layer.ctx.getImageData(r.x, r.y, r.w, r.h);
@@ -1022,9 +1032,8 @@ function showOptions() {
   $('#toolName').textContent = pixel && id === 'brush' ? 'Pencil' : TOOLS[id].name;
   if (painted) { const b = activeBrush(); $('#brushName').textContent = b.name; drawSample($('#brushMini'), b); }
   $('#optSize').hidden = !(stroked || drawsPixels);
-  $('#optSmooth').hidden = $('#optPressure').hidden = !stroked;
+  $('#optSmooth').hidden = !stroked;
   $('#optOpacity').hidden = !(stroked || drawsPixels || id === 'fill');
-  $('#optFinger').hidden = !(stroked || drawsPixels);
   $('#optTol').hidden = id !== 'fill' || pixel;
   $('#optAll').hidden = id !== 'fill';
   $('#optPerfect').hidden = !(pixel && id === 'brush' && set.size === 1);
@@ -1036,7 +1045,6 @@ function showOptions() {
   $('#size').value = pixel ? set.size : sliderFromSize(set.size); $('#sizeOut').textContent = set.size + ' px';
   $('#opacity').value = Math.round(set.opacity * 100); $('#opacityOut').textContent = Math.round(set.opacity * 100) + '%';
   $('#smooth').value = S.smooth; $('#smoothOut').textContent = S.smooth + '%';
-  $('#pressure').checked = S.pressure; $('#finger').checked = S.finger;
   $('#tolerance').value = S.tolerance; $('#tolOut').textContent = S.tolerance;
   $('#sampleAll').checked = S.sampleAll;
 }
@@ -1045,8 +1053,6 @@ $('#size').oninput = e => setSize(pixel ? +e.target.value : sizeFromSlider(+e.ta
 for (const key of ['perfect', 'filled', 'grid']) $('#' + key).onchange = e => { S[key] = e.target.checked; persist(); requestRender(); };
 $('#opacity').oninput = e => { current().opacity = e.target.value / 100; showOptions(); persist(); };
 $('#smooth').oninput = e => { S.smooth = +e.target.value; showOptions(); persist(); };
-$('#pressure').onchange = e => { S.pressure = e.target.checked; persist(); };
-$('#finger').onchange = e => { S.finger = e.target.checked; persist(); };
 $('#tolerance').oninput = e => { S.tolerance = +e.target.value; showOptions(); persist(); };
 $('#sampleAll').onchange = e => { S.sampleAll = e.target.checked; persist(); };
 for (const [id, t] of Object.entries(TOOLS)) {
@@ -1312,7 +1318,7 @@ $('#exportMine').onclick = () => exportBrushes(myBrushes, 'My PAriPaint brushes'
 const pts = new Map();
 let action = null, gesture = null, tap = null, spaceDown = false, penSeen = false;
 const local = e => { const r = stage.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; };
-const pressureOf = e => e.pointerType === 'pen' ? clamp(e.pressure || .05, .02, 1) : 1;
+const pressureOf = e => e.pointerType === 'pen' ? clamp((e.pressure || .05) ** S.curve, .02, 1) : 1;
 const touches = () => [...pts.values()].filter(p => p.type === 'touch');
 const hideHint = () => { $('#hint').hidden = true; };
 function pair() {
@@ -1374,7 +1380,7 @@ stage.addEventListener('pointermove', e => {
     view.scale = clamp(gesture.scale * g.d / Math.max(1, gesture.d), .02, maxZoom());
     let rot = gesture.rot + g.a - gesture.a;
     const square = Math.round(rot / (Math.PI / 2)) * (Math.PI / 2);
-    view.rot = pixel ? 0 : Math.abs(rot - square) < .07 ? square : rot;
+    view.rot = pixel ? 0 : !S.rotate ? gesture.rot : Math.abs(rot - square) < .07 ? square : rot;
     anchor(gesture.doc, g.c);
     requestRender();
     return;
@@ -1401,7 +1407,7 @@ function release(e, cancelled) {
   if (rec.type !== 'touch') return;
   if (touches().length < 2) gesture = null;
   if (!touches().length && tap) {
-    if (!cancelled && !tap.moved && performance.now() - tap.at < 350) {
+    if (S.tapUndo && !cancelled && !tap.moved && performance.now() - tap.at < 350) {
       if (tap.max === 2) undo(); else if (tap.max === 3) redo();
     }
     tap = null;
@@ -1424,7 +1430,7 @@ stage.addEventListener('wheel', e => {
 document.addEventListener('gesturestart', e => e.preventDefault());
 function moveCursor(e, p) {
   const c = $('#cursor');
-  if (e.pointerType === 'touch' || !(paints(S.tool) || S.tool === 'smudge' || (pixel && TOOLS[S.tool].pixelOnly))) { c.hidden = true; return; }
+  if (!S.outline || e.pointerType === 'touch' || !(paints(S.tool) || S.tool === 'smudge' || (pixel && TOOLS[S.tool].pixelOnly))) { c.hidden = true; return; }
   c.style.borderRadius = pixel ? '0' : '50%';
   if (pixel) { // snap the outline to the pixels that will be painted
     const n = current().size, q = pixelAt(toDoc(p), n), d = n * view.scale;
@@ -1480,6 +1486,7 @@ function openStart() {
   box.innerHTML = `<div class="startbox"><h1>PAri<b>Paint</b></h1>
     <p>${hasWork && (!db || docSaveOff) ? 'This browser is not autosaving, so continue and save a PNG before you close the page. ' : ''}${hasWork ? 'Starting a new canvas replaces your current one. Save it as a PNG first if you want to keep it.' : 'Choose a canvas to start.'}</p>
     ${hasWork ? '<button id="resume"><span>Continue your artwork<br><small></small></span></button>' : ''}
+    <button class="textbtn" id="startSettings" style="margin-right:8px">Settings</button>
     <a class="reflink" id="pinterest" href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer">Find references on Pinterest ↗</a>
     <p style="margin-top:6px">Opens in a new tab, so PAriPaint stays open.</p>
     <h2>Painting</h2><div class="cards">${SIZES.map(([n, w, h]) => card(n, w, h, false)).join('')}</div>
@@ -1493,6 +1500,7 @@ function openStart() {
     $('#resume').prepend(t); $('#resume small').textContent = $('#docInfo').textContent;
     $('#resume').onclick = closeStart;
   }
+  $('#startSettings').onclick = openSettings;
   box.querySelectorAll('.card').forEach(b => { b.onclick = () => createCanvas(+b.dataset.w, +b.dataset.h, !!b.dataset.pixel); });
   for (const [id, isPixel] of [['custom', false], ['pix', true]]) $('#' + id).onsubmit = e => {
     e.preventDefault();
@@ -1540,7 +1548,54 @@ function takeBreak() {
   closeDialog();
   openStart();
 }
-$('#exit').onclick = catDialog;
+$('#exit').onclick = () => { if (stroke) return; if (S.mochi) catDialog(); else takeBreak(); };
+
+/* ---------- settings ---------- */
+const hostTheme = document.documentElement.getAttribute('data-theme');
+function applySettings() {
+  const root = document.documentElement, want = S.theme === 'system' ? hostTheme : S.theme;
+  if (root.getAttribute('data-theme') !== want) want ? root.setAttribute('data-theme', want) : root.removeAttribute('data-theme');
+  $('#app').classList.toggle('lefty', S.lefty);
+  if (!S.outline) $('#cursor').hidden = true;
+}
+const CHECKS = {
+  'Pen and touch':[['pressure', 'Pen pressure'], ['finger', 'Draw with a finger'], ['tapUndo', 'Two-finger tap to undo, three to redo'], ['rotate', 'Rotate the canvas with two fingers']],
+  Interface:[['lefty', 'Left-handed layout (wide screens)'], ['outline', 'Show brush outline'], ['mochi', 'Mochi cheers you up on Exit']]
+};
+const PICKS = {
+  theme:['Theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']]],
+  curve:['Pressure feel', [[.6, 'Soft'], [1, 'Normal'], [1.7, 'Firm']]],
+  undoSteps:['Undo steps', [[20, '20'], [60, '60'], [100, '100']]]
+};
+function openSettings() {
+  if (stroke) return;
+  showLibrary(false); $('#app').dataset.sheet = '';
+  const pick = key => `<label class="ctl">${PICKS[key][0]}<select class="field" id="set-${key}">${PICKS[key][1].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`;
+  const checks = group => CHECKS[group].map(([key, name]) => `<label><input type="checkbox" id="set-${key}"> ${name}</label>`).join('');
+  openDialog(`<h2>Settings</h2>
+    <fieldset><legend>Pen and touch</legend>${checks('Pen and touch')}${pick('curve')}</fieldset>
+    <fieldset><legend>Interface</legend>${pick('theme')}${checks('Interface')}</fieldset>
+    <fieldset><legend>History and storage</legend>${pick('undoSteps')}<p id="storageNote"></p></fieldset>
+    <fieldset><legend>Keyboard</legend><p>B brush, E eraser, S smudge, G fill, I eyedropper, H move. L R O shapes in Pixel Studio. [ ] size, 0 fit, F flip, Ctrl+Z undo, Ctrl+Shift+Z redo, Ctrl+S save.</p></fieldset>
+    <div class="foot"><button id="resetSettings">Reset settings</button><button class="primary" data-close>Done</button></div>`, 'editor');
+  for (const key of Object.keys(PICKS)) {
+    const el = $('#set-' + key);
+    el.value = S[key];
+    el.onchange = () => { S[key] = key === 'theme' ? el.value : +el.value; persist(); applySettings(); };
+  }
+  for (const [key] of Object.values(CHECKS).flat()) {
+    const el = $('#set-' + key);
+    el.checked = S[key];
+    el.onchange = () => { S[key] = el.checked; persist(); applySettings(); };
+  }
+  $('#storageNote').textContent = db && !docSaveOff ? 'Your artwork and brushes are saved in this browser only.' : 'This browser is not autosaving. Save a PNG and export your brushes.';
+  $('#resetSettings').onclick = () => {
+    Object.assign(S, {theme:'system', lefty:false, outline:true, tapUndo:true, rotate:true, curve:1, mochi:true, undoSteps:60, pressure:true, finger:true});
+    persist(); applySettings(); closeDialog(); openSettings();
+  };
+}
+$('#settings').onclick = openSettings;
+applySettings();
 
 /* ---------- saving files ---------- */
 const toBlob = c => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('encode failed')), 'image/png'));

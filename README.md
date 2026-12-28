@@ -10,6 +10,7 @@ Open `index.html` in a browser, or serve the folder to reach it from a phone or 
 
 ## What it does
 
+- **Settings:** theme, left-handed layout, pressure feel, touch gestures, brush outline, Mochi, undo history, keyboard shortcuts
 - **References:** a Pinterest button on the start menu opens it in a new tab
 - **Mochi the cat:** press Exit and she offers a few kind words; taking a break returns you to the start menu
 - **Start menu:** continue your artwork, or pick a preset or custom canvas size
