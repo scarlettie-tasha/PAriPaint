@@ -177,6 +177,16 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 @keyframes wag{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
 
 .editor fieldset p{margin:4px 0;color:var(--muted)}
+/* easter egg: a swaying neon title, on a 1996 x 1998 canvas */
+body.neon .brand,body.neon #start h1{display:inline-block;position:relative;z-index:2;color:#fff;font-style:italic;
+  animation:sway 2.4s ease-in-out infinite alternate,neon 3.2s linear infinite}
+body.neon .brand b,body.neon #start h1 b{color:#ffe45e}
+body.neon #start h1{margin:10px 0 18px 8px}
+@keyframes sway{0%{transform:rotate(-7deg) skewX(-4deg) scale(1)}50%{transform:rotate(0) skewX(3deg) scale(1.12)}100%{transform:rotate(7deg) skewX(-2deg) scale(1.02)}}
+@keyframes neon{0%,100%{text-shadow:2px 2px 0 #ff2a8a,4px 4px 0 #19d3ff,6px 6px 0 #2b0a4a}
+  33%{text-shadow:2px 2px 0 #19d3ff,4px 4px 0 #9b4dff,6px 6px 0 #2b0a4a}
+  66%{text-shadow:2px 2px 0 #9b4dff,4px 4px 0 #ff2a8a,6px 6px 0 #2b0a4a}}
+
 @media (min-width:761px){
   #app.lefty{grid-template-columns:256px minmax(0,1fr) 52px;grid-template-areas:"top top top" "opts opts opts" "side stage tools"}
   .lefty .side{border-left:0;border-right:1px solid var(--line)}
@@ -424,6 +434,7 @@ function setupDoc(w, h, isPixel = false) {
   tctx = tmpC.getContext('2d'); bctx = backC.getContext('2d');
   $('#docInfo').textContent = W + ' × ' + H + (pixel ? ' pixels' : '');
   $('#flip').setAttribute('aria-pressed', false);
+  document.body.classList.toggle('neon', W === 1996 && H === 1998);
 }
 
 /* ---------- brush tips and paper grain ---------- */
