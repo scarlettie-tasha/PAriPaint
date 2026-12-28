@@ -10,6 +10,7 @@ Open `index.html` in a browser, or serve the folder to reach it from a phone or 
 
 ## What it does
 
+- **References:** a Pinterest button on the start menu opens it in a new tab
 - **Mochi the cat:** press Exit and she offers a few kind words; taking a break returns you to the start menu
 - **Start menu:** continue your artwork, or pick a preset or custom canvas size
 - **Pixel Studio:** 8 to 512 px canvases with a hard-edged pencil, pixel-perfect lines, line, rectangle and ellipse tools, grid, exact fill, and sharp PNG export at up to 16×

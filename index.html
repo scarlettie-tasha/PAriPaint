@@ -145,6 +145,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 .card i{display:block;border:1.5px solid var(--muted);border-radius:2px}
 .card.px i{background:conic-gradient(var(--muted) 25%,transparent 0 50%,var(--muted) 0 75%,transparent 0) 0 0/12px 12px}
 .card small{color:var(--muted)}
+.reflink{display:inline-block;margin-top:14px;padding:8px 16px;border-radius:8px;background:#c8102e;color:#fff;font-weight:600;text-decoration:none}
 #resume{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:10px;background:var(--field);border-color:var(--accent);text-align:left}
 #resume canvas{max-width:96px;max-height:72px;border:1px solid var(--line);background:#fff}
 .custom{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:10px}
@@ -1479,6 +1480,8 @@ function openStart() {
   box.innerHTML = `<div class="startbox"><h1>PAri<b>Paint</b></h1>
     <p>${hasWork && (!db || docSaveOff) ? 'This browser is not autosaving, so continue and save a PNG before you close the page. ' : ''}${hasWork ? 'Starting a new canvas replaces your current one. Save it as a PNG first if you want to keep it.' : 'Choose a canvas to start.'}</p>
     ${hasWork ? '<button id="resume"><span>Continue your artwork<br><small></small></span></button>' : ''}
+    <a class="reflink" id="pinterest" href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer">Find references on Pinterest ↗</a>
+    <p style="margin-top:6px">Opens in a new tab, so PAriPaint stays open.</p>
     <h2>Painting</h2><div class="cards">${SIZES.map(([n, w, h]) => card(n, w, h, false)).join('')}</div>
     ${customRow('custom', 2000, 2000, 4096, 'Create custom canvas')}
     <h2>Pixel Studio</h2><p>Hard-edged pixels, a grid, line and shape tools.</p>
