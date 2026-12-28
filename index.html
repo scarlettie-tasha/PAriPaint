@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PAriPaint</title>
 <meta name="claude:search" content="PAriPaint is a prototype digital painting app that runs in the browser. You draw on a layered canvas with brushes from a library, plus eraser, smudge and fill, using a mouse, finger or stylus, and you can make, export and import your own brushes. It has a color picker, layers with blend modes, undo, mirror drawing and PNG export, much like a mobile sketching app.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600&family=Bangers&family=Gochi+Hand&display=swap">
 <style>
 /* Studio layout: neutral greys so the chrome never tints your colour judgement; ultramarine marks what is selected. */
 :root{
@@ -30,6 +30,27 @@
 :root[data-look="ocean"]{--stage:#0b1a26;--panel:#132a3a;--field:#0e202e;--line:#264558;--ink:#e3f2fa;--muted:#93b3c5;--accent:#4cc3e8;--on-accent:#04212e;color-scheme:dark}
 :root[data-look="forest"]{--stage:#111c13;--panel:#1c2b1e;--field:#152117;--line:#34493a;--ink:#e8f2e6;--muted:#9db59f;--accent:#8bd17c;--on-accent:#0f2410;color-scheme:dark}
 :root[data-look="sunset"]{--stage:#24121f;--panel:#361c2e;--field:#2a1523;--line:#563248;--ink:#fbeaf0;--muted:#c79fb3;--accent:#ff9563;--on-accent:#35130a;color-scheme:dark}
+:root[data-look="pixelated"]{--stage:#a9d4f5;--panel:#e9f1e0;--field:#ffffff;--line:#b9cda6;--ink:#21301a;--muted:#586b4c;--accent:#3f7d2c;--on-accent:#ffffff;color-scheme:light}
+:root[data-look="arcade"]{--stage:#0c0818;--panel:#181028;--field:#100b1e;--line:#38285a;--ink:#f0eaff;--muted:#a99cc8;--accent:#ff4fb0;--on-accent:#240016;color-scheme:dark}
+:root[data-look="comic"]{--stage:#ffe680;--panel:#fffdf2;--field:#ffffff;--line:#e5d9a3;--ink:#1d1a10;--muted:#6b6444;--accent:#d7261e;--on-accent:#ffffff;color-scheme:light}
+:root[data-look="chalkboard"]{--stage:#1f3a31;--panel:#2a483e;--field:#223f35;--line:#47675b;--ink:#f1f5ee;--muted:#b5c7bd;--accent:#ffd866;--on-accent:#33270a;color-scheme:dark}
+/* themes that also restyle the logo */
+.pixlogo{display:block;height:19px;width:auto;shape-rendering:crispEdges}
+#start h1 .pixlogo{height:56px;max-width:100%}
+.logobox{position:relative;display:inline-block}
+.splash{position:absolute;left:72%;top:82%;white-space:nowrap;font:700 10px/1 ui-monospace,monospace;color:#ffee32;text-shadow:1px 1px 0 #3f3600,-1px -1px 0 #3f3600,1px -1px 0 #3f3600,-1px 1px 0 #3f3600;transform:translateX(-50%) rotate(-14deg);animation:splash .5s ease-in-out infinite alternate;pointer-events:none;z-index:3}
+#start .splash{font-size:17px;left:90%;top:92%}
+@keyframes splash{from{scale:1}to{scale:1.09}}
+:root[data-look="pixelated"] .top{padding-top:8px;padding-bottom:12px}
+:root[data-look="pixelated"] #start h1{margin-bottom:34px}
+:root[data-look="pixelated"] button,:root[data-look="pixelated"] .dialog{border-radius:0}
+:root[data-look="arcade"] :is(.brand,#start h1){font-style:italic;color:#fff;text-shadow:0 0 6px #ff4fb0,0 0 14px #ff4fb0}
+:root[data-look="arcade"] :is(.brand,#start h1) b{color:#8ff6ff;text-shadow:0 0 6px #19d3ff,0 0 14px #19d3ff}
+:root[data-look="comic"] :is(.brand,#start h1){font-family:'Bangers','Bricolage Grotesque',sans-serif;font-weight:400;letter-spacing:.05em;color:#ffd21f;-webkit-text-stroke:1px #111;text-shadow:3px 3px 0 #111;transform:rotate(-3deg)}
+:root[data-look="comic"] :is(.brand,#start h1) b{color:#ff4438;font-weight:400}
+:root[data-look="chalkboard"] :is(.brand,#start h1){font-family:'Gochi Hand',cursive;font-weight:400;letter-spacing:.03em;text-shadow:1px 1px 0 rgba(255,255,255,.35)}
+:root[data-look="chalkboard"] :is(.brand,#start h1) b{font-weight:400}
+@media (max-width:760px){.top .splash{display:none}.pixlogo{height:13px}#start .splash{font-size:13px;left:60%}}
 /* your own picture: panels turn see-through so it shows */
 :root[data-look="custom"]{--panel:rgba(247,247,248,.84);--stage:transparent}
 :root[data-look="custom"][data-theme="dark"]{--panel:rgba(28,29,33,.82)}
@@ -1533,6 +1554,7 @@ function openStart() {
     if (w * h > MAX_AREA) return toast('That canvas is too large. Keep it under 9 million pixels, for example 3000 × 3000.');
     createCanvas(w, h, isPixel);
   };
+  dressLogo();
   $('#app').inert = true; box.hidden = false; box.scrollTop = 0;
 }
 function closeStart() { $('#start').hidden = true; $('#app').inert = false; requestRender(); }
@@ -1576,7 +1598,35 @@ function takeBreak() {
 $('#exit').onclick = () => { if (stroke) return; if (S.mochi) catDialog(); else takeBreak(); };
 
 /* ---------- settings ---------- */
-const LOOK_TONES = {sakura:'light', lavender:'light', mint:'light', ocean:'dark', forest:'dark', sunset:'dark'};
+const LOOK_TONES = {pixelated:'light', arcade:'dark', comic:'light', chalkboard:'dark', sakura:'light', lavender:'light', mint:'light', ocean:'dark', forest:'dark', sunset:'dark'};
+// our own blocky letters, 5 wide and 7 tall
+const GLYPHS = {
+  P:['11110','10001','10001','11110','10000','10000','10000'], A:['01110','10001','10001','11111','10001','10001','10001'],
+  r:['00000','00000','10110','11001','10000','10000','10000'], i:['00100','00000','01100','00100','00100','00100','01110'],
+  a:['00000','00000','01110','00001','01111','10001','01111'], n:['00000','00000','10110','11001','10001','10001','10001'],
+  t:['01000','01000','11110','01000','01000','01001','00110']
+};
+const FACTS = ['Red paint is red!', 'Erasers erase!', 'Hands are hard!', 'Blank canvases are blank!', 'Circles are round!',
+  'Blue + yellow = green!', 'Pencils make lines!', 'Black is very dark!', 'Art takes practice!', 'Undo undoes!'];
+function pixelLogo() {
+  let face = '', depth = '';
+  [...'PAriPaint'].forEach((ch, c) => GLYPHS[ch].forEach((row, y) => [...row].forEach((bit, x) => {
+    if (bit !== '1') return;
+    const px = c * 6.5 + x;
+    depth += `M${px + .45} ${y + .55}h1v1h-1z`;
+    face += `<rect x="${px}" y="${y}" width="1.02" height="1.02" fill="${(px * 7 + y * 3) % 5 ? '#b9b9b9' : '#9a9a9a'}"/>`;
+  })));
+  return `<svg class="pixlogo" viewBox="-.5 -.5 59.5 8.5" aria-hidden="true"><path d="${depth}" fill="#1c1c1c"/>${face}</svg>`;
+}
+function dressLogo() {
+  for (const el of document.querySelectorAll('.brand, #start h1')) {
+    if (S.theme === 'pixelated') {
+      el.setAttribute('aria-label', 'PAriPaint');
+      el.innerHTML = `<span class="logobox">${pixelLogo()}<span class="splash"></span></span>`;
+      el.querySelector('.splash').textContent = FACTS[Math.floor(Math.random() * FACTS.length)];
+    } else { el.removeAttribute('aria-label'); el.innerHTML = 'PAri<b>Paint</b>'; }
+  }
+}
 const hostTheme = document.documentElement.getAttribute('data-theme');
 function applySettings() {
   const root = document.documentElement;
@@ -1585,13 +1635,14 @@ function applySettings() {
   if (root.getAttribute('data-theme') !== want) want ? root.setAttribute('data-theme', want) : root.removeAttribute('data-theme');
   $('#app').classList.toggle('lefty', S.lefty);
   if (!S.outline) $('#cursor').hidden = true;
+  dressLogo();
 }
 const CHECKS = {
   'Pen and touch':[['pressure', 'Pen pressure'], ['finger', 'Draw with a finger'], ['tapUndo', 'Two-finger tap to undo, three to redo'], ['rotate', 'Rotate the canvas with two fingers']],
   Interface:[['lefty', 'Left-handed layout (wide screens)'], ['outline', 'Show brush outline'], ['mochi', 'Mochi cheers you up on Exit']]
 };
 const PICKS = {
-  theme:['Theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark'], ['sakura', 'Sakura'], ['lavender', 'Lavender'], ['mint', 'Mint'], ['ocean', 'Ocean'], ['forest', 'Forest'], ['sunset', 'Sunset'], ['custom', 'Custom picture']]],
+  theme:['Theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark'], ['sakura', 'Sakura'], ['lavender', 'Lavender'], ['mint', 'Mint'], ['ocean', 'Ocean'], ['forest', 'Forest'], ['sunset', 'Sunset'], ['pixelated', 'Pixelated (new logo)'], ['arcade', 'Arcade (new logo)'], ['comic', 'Comic (new logo)'], ['chalkboard', 'Chalkboard (new logo)'], ['custom', 'Custom picture']]],
   customTone:['Picture panels', [['light', 'Light'], ['dark', 'Dark']]],
   curve:['Pressure feel', [[.6, 'Soft'], [1, 'Normal'], [1.7, 'Firm']]],
   undoSteps:['Undo steps', [[20, '20'], [60, '60'], [100, '100']]]
