@@ -10,7 +10,9 @@ Open `index.html` in a browser, or serve the folder to reach it from a phone or 
 
 ## What it does
 
-- **Brushes:** ink pen, pencil (paper grain), marker, calligraphy, airbrush, eraser, smudge
+- **Brush library:** ink pen, pencil, marker, calligraphy, airbrush, chalk, splatter, hard round
+- **Your own brushes:** create and edit them with a test pad, including tips made from a picture; export and import as `.paribrush.json`
+- **Eraser and smudge:** the eraser can use any brush from the library
 - **Fill and eyedropper:** adjustable tolerance, can read line art from other layers
 - **Stylus:** pressure sensitivity, the pen's eraser end, fingers switch to moving the canvas once a pen is seen
 - **Layers:** up to 12, with opacity, blend modes, transparency lock, duplicate, reorder, merge and paper color
@@ -25,10 +27,11 @@ Open `index.html` in a browser, or serve the folder to reach it from a phone or 
 | Move, zoom, rotate | two fingers | Space+drag, scroll wheel |
 | Brush size | size slider | `[` and `]` |
 | Pick a color | eyedropper | Alt+click |
-| Tools | toolbar | B P M C A E S G I H |
+| Tools | toolbar | B E S G I H |
+| Brush library | tap Brush again | press B again |
 | Fit / flip view | toolbar | 0 / F |
 
 ## Not there yet
 
-Selection and transform, text, shapes, clipping masks, custom brushes, PSD import/export and multiple saved paintings.
-Autosave keeps one painting in the current browser only.
+Selection and transform, text, shapes, clipping masks, importing brushes from other apps, PSD import/export and multiple saved paintings.
+Autosave keeps one painting and your brushes in the current browser only. Export brushes to back them up.

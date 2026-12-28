@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PAriPaint</title>
-<meta name="claude:search" content="PAriPaint is a prototype digital painting app that runs in the browser. You draw on a layered canvas with ink pen, pencil, marker, calligraphy, airbrush, eraser, smudge and fill, using a mouse, finger or stylus. It has a color picker, layers with blend modes, undo, mirror drawing and PNG export, much like a mobile sketching app.">
+<meta name="claude:search" content="PAriPaint is a prototype digital painting app that runs in the browser. You draw on a layered canvas with brushes from a library, plus eraser, smudge and fill, using a mouse, finger or stylus, and you can make, export and import your own brushes. It has a color picker, layers with blend modes, undo, mirror drawing and PNG export, much like a mobile sketching app.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600&display=swap">
 <style>
 /* Studio layout: neutral greys so the chrome never tints your colour judgement; ultramarine marks what is selected. */
@@ -107,7 +107,35 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 .dialog .foot button{padding:7px 14px;border-color:var(--line);font-weight:600}
 .dialog .foot button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 
+.brushpick{display:flex;align-items:center;gap:8px;border-color:var(--line);background:var(--field);padding:1px 10px 1px 6px;min-width:176px}
+.brushpick canvas{width:72px;height:24px}
+.brushpick span{font-weight:600;max-width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.library{grid-area:stage;justify-self:start;align-self:start;z-index:5;margin:8px;width:272px;max-height:calc(100% - 16px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.libhead{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px 12px}
+.libhead h2{margin:0;font-size:13px}
+#brushList{overflow:auto;padding:2px 8px 8px;display:flex;flex-direction:column;gap:4px;min-height:0;flex:1 1 auto}
+.brush{display:block;flex:none;width:100%;text-align:left;padding:4px 8px 2px;background:var(--field);border-color:var(--line)}
+.brush canvas{display:block;width:100%;height:auto}
+.brush.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.libfoot{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px;border-top:1px solid var(--line)}
+.textbtn,.libfoot button{padding:6px 4px;border-color:var(--line);font-weight:500}
+.textbtn{padding:6px 12px}
+
+.dialog.editor{width:420px}
+.padbar{position:sticky;top:-18px;background:var(--panel);padding:6px 0;z-index:1}
+#pad{display:block;width:100%;height:auto;background:var(--field);border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair}
+.padbar small{color:var(--muted)}
+.editor fieldset{border:0;border-top:1px solid var(--line);margin:8px 0 0;padding:4px 0 0;min-width:0}
+.editor legend{font-weight:600;padding:0 8px 0 0}
+.dialog label.ctl{display:grid;grid-template-columns:112px minmax(0,1fr) 50px;gap:8px;padding:4px 0;color:var(--muted)}
+.ctl input[type=range]{width:100%}
+.ctl output{color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.ctl input.field,.ctl select{grid-column:2/4;width:100%;-webkit-user-select:text;user-select:text}
+.dialog textarea{width:100%;height:160px;font:12px ui-monospace,monospace;-webkit-user-select:text;user-select:text}
+
 @media (max-width:760px){
+  .library{position:fixed;left:0;right:0;bottom:calc(51px + env(safe-area-inset-bottom));margin:0;width:auto;max-height:62%;border-radius:12px 12px 0 0}
+  .brushpick{min-width:0}
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "opts" "stage" "tools"}
   .top{padding:4px 6px;gap:0}
   .brand{font-size:16px;margin-right:4px}
@@ -129,11 +157,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-ink" viewBox="0 0 24 24"><path d="M4 20l3-9 7-7 6 6-7 7-9 3zM4 20l6-6"/><circle cx="11.5" cy="12.5" r="1.6"/></symbol>
-  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3"/></symbol>
-  <symbol id="i-marker" viewBox="0 0 24 24"><path d="M9 14l7-9 4 3-7 9-4-3zM9 14l-2 4 3 2 3-3M4 21h6"/></symbol>
-  <symbol id="i-nib" viewBox="0 0 24 24"><path d="M14 4l6 6M17 7L7 17M5 15l4 4M4 21c5-3 9 1 16-3"/></symbol>
-  <symbol id="i-air" viewBox="0 0 24 24"><path d="M8 10h7v10H8zM10 10V7h3v3M13 7h3"/><path d="M19 4h.01M19 8h.01M21 6h.01M16 3h.01"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4c-5 2-9 6-11 9l3 3c3-2 6-7 8-12zM9 13c-4 0-3 5-6 6 3 2 9 1 9-3"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 15l9-10 7 6-8 9H8l-4-5zM9 10l7 6M12 20h8"/></symbol>
   <symbol id="i-smudge" viewBox="0 0 24 24"><path d="M10 13V5a2 2 0 014 0v6l4 1.5a2.5 2.5 0 011.5 3L18 21h-7l-5-6 1.5-1.5L10 15"/></symbol>
   <symbol id="i-fill" viewBox="0 0 24 24"><path d="M10 3l8 8-7 7-7-7 8-8zM4 11h14M20 15s2 2.5 2 4a2 2 0 01-4 0c0-1.500 2-4 2-4z"/></symbol>
@@ -176,7 +201,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
   </header>
 
   <div class="opts">
-    <span class="toolname" id="toolName">Ink pen</span>
+    <button class="brushpick" id="brushBtn" title="Choose a brush" aria-expanded="false"><canvas id="brushMini" width="144" height="48"></canvas><span id="brushName">Ink pen</span></button>
+    <span class="toolname" id="toolName" hidden></span>
     <label id="optSize">Size <input type="range" id="size" min="0" max="100"><output id="sizeOut"></output></label>
     <label id="optOpacity"><span id="opacityLabel">Opacity</span> <input type="range" id="opacity" min="1" max="100"><output id="opacityOut"></output></label>
     <label id="optSmooth">Smoothing <input type="range" id="smooth" min="0" max="95"><output id="smoothOut"></output></label>
@@ -199,6 +225,16 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     <div class="pill" id="hint">Draw here. Two fingers move and zoom, two-finger tap undoes.</div>
     <div class="pill" id="toast" role="status" hidden></div>
   </main>
+
+  <section class="library" id="library" aria-label="Brushes" hidden>
+    <div class="libhead"><h2>Brushes</h2><button class="btn" id="libClose" aria-label="Close brushes"><svg class="i"><use href="#i-close"/></svg></button></div>
+    <div id="brushList"></div>
+    <div class="libfoot">
+      <button id="brushNew">New</button><button id="brushEdit">Edit</button><button id="brushDelete">Delete</button>
+      <button id="brushImport">Import</button><button id="brushExport">Export</button><button id="exportMine">Export mine</button>
+    </div>
+    <input type="file" id="brushFile" accept=".json,application/json" hidden>
+  </section>
 
   <aside class="side">
     <section class="sec" id="colorSec">
@@ -244,26 +280,59 @@ const MAX_LAYERS = 12;
 
 /* ---------- tools and settings ---------- */
 const TOOLS = {
-  ink:    {name:'Ink pen',     key:'b', kind:'line', size:8,   opacity:1,    min:.15},
-  pencil: {name:'Pencil',      key:'p', kind:'dab',  stamp:'pencil', size:10, opacity:.95, flow:.5, spacing:.12, min:.55, grain:true, pressureFlow:true},
-  marker: {name:'Marker',      key:'m', kind:'line', size:36,  opacity:.5,   min:.85},
-  nib:    {name:'Calligraphy', key:'c', kind:'dab',  stamp:'nib', size:28, opacity:1, flow:1, spacing:.03, min:.4},
-  air:    {name:'Airbrush',    key:'a', kind:'dab',  stamp:'soft', size:120, opacity:.8, flow:.09, spacing:.07, min:.6, pressureFlow:true},
-  eraser: {name:'Eraser',      key:'e', kind:'line', size:48,  opacity:1,    min:.35, erase:true},
-  smudge: {name:'Smudge',      key:'s', kind:'smudge', size:56, opacity:.8,  min:.6},
-  fill:   {name:'Fill',        key:'g', kind:'fill', opacity:1},
-  pick:   {name:'Eyedropper',  key:'i', kind:'pick'},
-  hand:   {name:'Move view',   key:'h', kind:'hand'}
+  brush:  {name:'Brush',      key:'b'},
+  eraser: {name:'Eraser',     key:'e'},
+  smudge: {name:'Smudge',     key:'s', size:56, opacity:.8},
+  fill:   {name:'Fill',       key:'g'},
+  pick:   {name:'Eyedropper', key:'i'},
+  hand:   {name:'Move view',  key:'h'}
 };
 const PALETTE = ['#17181c','#ffffff','#8a8d96','#c8352e','#ee7b30','#f4c430','#3f8f4f','#1f8a8a',
                  '#2f6fd6','#23306b','#7a46b5','#d9569a','#f2c6a8','#b9784f','#6b4430','#cfe3f5'];
+const BRUSH_DEFAULTS = {name:'New brush', tip:'round', image:'', size:20, opacity:1, flow:1, spacing:.1, hardness:1, roundness:1, angle:0,
+  follow:false, sizeJitter:0, angleJitter:0, scatter:0, grain:0, pressureSize:.7, pressureFlow:0};
+const builtIn = (id, o) => Object.freeze({...BRUSH_DEFAULTS, ...o, id, builtIn:true});
+const BUILT_IN = [
+  builtIn('ink',      {name:'Ink pen', size:8, spacing:.08, pressureSize:.85}),
+  builtIn('pencil',   {name:'Pencil', size:10, opacity:.95, flow:.5, spacing:.12, hardness:.65, grain:1, pressureSize:.45, pressureFlow:.8}),
+  builtIn('marker',   {name:'Marker', size:36, opacity:.5, pressureSize:.15}),
+  builtIn('nib',      {name:'Calligraphy', size:28, spacing:.03, roundness:.16, angle:-45, pressureSize:.6}),
+  builtIn('air',      {name:'Airbrush', size:120, opacity:.8, flow:.09, spacing:.07, hardness:0, pressureSize:.4, pressureFlow:.8}),
+  builtIn('chalk',    {name:'Chalk', size:42, flow:.8, spacing:.14, hardness:.8, roundness:.6, angleJitter:1, scatter:.08, grain:1, pressureSize:.35, pressureFlow:.5}),
+  builtIn('splatter', {name:'Splatter', size:12, spacing:.45, sizeJitter:.85, scatter:4, pressureSize:.5}),
+  builtIn('hard',     {name:'Hard round', size:48, pressureSize:.65})
+];
+let myBrushes = [];
+const allBrushes = () => [...BUILT_IN, ...myBrushes];
+const findBrush = id => allBrushes().find(b => b.id === id);
 
-const S = {tool:'ink', color:'#23306b', smooth:35, pressure:true, finger:true, tolerance:32, sampleAll:true, mirror:false, recent:[], tools:{}};
+const S = {tool:'brush', brush:'ink', eraserBrush:'hard', color:'#23306b', smooth:35, pressure:true, finger:true, tolerance:32,
+  sampleAll:true, mirror:false, recent:[], use:{}};
 try { Object.assign(S, JSON.parse(localStorage.getItem('paripaint.settings')) || {}); } catch {}
-if (!TOOLS[S.tool]) S.tool = 'ink';
-for (const [id, t] of Object.entries(TOOLS)) S.tools[id] = Object.assign({size:t.size || 1, opacity:t.opacity || 1}, S.tools[id]);
+// settings saved before the brush library had one tool per brush
+const OLD_BRUSH_TOOLS = ['ink', 'pencil', 'marker', 'nib', 'air'];
+if (S.tools) {
+  for (const [id, v] of Object.entries(S.tools)) {
+    const key = OLD_BRUSH_TOOLS.includes(id) ? 'brush:' + id : id === 'eraser' ? 'eraser:hard' : id;
+    S.use[key] = S.use[key] || v;
+  }
+  delete S.tools;
+}
+if (OLD_BRUSH_TOOLS.includes(S.tool)) { S.brush = S.tool; S.tool = 'brush'; }
+if (!TOOLS[S.tool]) S.tool = 'brush';
 S.mirror = false;
 const persist = () => { try { localStorage.setItem('paripaint.settings', JSON.stringify(S)); } catch {} };
+
+const paints = tool => tool === 'brush' || tool === 'eraser';
+const brushSlot = () => S.tool === 'eraser' ? 'eraserBrush' : 'brush';
+function activeBrush(tool = S.tool) {
+  return tool === 'eraser' ? findBrush(S.eraserBrush) || findBrush('hard') : findBrush(S.brush) || findBrush('ink');
+}
+// size and opacity are remembered for each tool and brush
+function current(tool = S.tool) {
+  const b = paints(tool) ? activeBrush(tool) : null, key = b ? tool + ':' + b.id : tool, base = b || TOOLS[tool];
+  return S.use[key] || (S.use[key] = {size:base.size || 1, opacity:base.opacity || 1});
+}
 
 /* ---------- document ---------- */
 let W = 0, H = 0, paper = '#ffffff', paperOn = true, layers = [], active = 0, layerSeq = 0, docGen = 0;
@@ -284,31 +353,52 @@ function setupDoc(w, h) {
   comp = makeCanvas(); strokeC = makeCanvas(); previewC = makeCanvas(); tmpC = makeCanvas(); backC = makeCanvas();
   cctx = comp.getContext('2d'); sctx = strokeC.getContext('2d'); pctx = previewC.getContext('2d');
   tctx = tmpC.getContext('2d'); bctx = backC.getContext('2d');
-  grain = tctx.createPattern(noiseTile(), 'repeat');
   $('#docInfo').textContent = W + ' × ' + H;
 }
 
-/* ---------- textures ---------- */
-let grain;
-const dabCache = new Map();
-function noiseTile() {
+/* ---------- brush tips and paper grain ---------- */
+const noise = Array.from({length:128 * 128}, () => Math.random() < .18 ? 40 : 130 + Math.random() * 125);
+const grains = new Map(), tipImages = new Map(), tipCache = new Map();
+function grainPattern(amount) {
+  const key = Math.round(amount * 20);
+  let pattern = grains.get(key);
+  if (pattern) return pattern;
   const c = makeCanvas(128, 128), x = c.getContext('2d'), img = x.createImageData(128, 128);
-  for (let i = 3; i < img.data.length; i += 4) img.data[i] = Math.random() < .18 ? 40 : 130 + Math.random() * 125;
+  noise.forEach((n, i) => { img.data[i * 4 + 3] = 255 - key / 20 * (255 - n); });
   x.putImageData(img, 0, 0);
-  return c;
+  pattern = x.createPattern(c, 'repeat');
+  grains.set(key, pattern);
+  return pattern;
 }
 function hexToRgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
-function dabImage(kind, color) {
-  const key = kind + color;
-  let c = dabCache.get(key);
+async function loadTip(url) {
+  if (tipImages.has(url)) return;
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  if (img.naturalWidth > 512 || img.naturalHeight > 512) throw new Error('tip too large');
+  tipImages.set(url, img);
+}
+function tipCanvas(brush, color) {
+  const image = brush.tip === 'image' && tipImages.get(brush.image);
+  const key = (image ? brush.image : 'h' + brush.hardness) + color;
+  let c = tipCache.get(key);
   if (c) return c;
-  c = makeCanvas(128, 128);
-  const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64), rgb = hexToRgb(color).join(',');
-  const stops = {soft:[[0,1],[.35,.7],[.7,.22],[1,0]], pencil:[[0,1],[.65,.85],[1,0]], smear:[[0,1],[.55,.9],[1,0]]}[kind];
-  for (const [at, a] of stops) g.addColorStop(at, `rgba(${rgb},${a})`);
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-  if (dabCache.size > 60) dabCache.clear();
-  dabCache.set(key, c);
+  const n = image ? 256 : 128;
+  c = makeCanvas(n, n);
+  const x = c.getContext('2d');
+  if (image) {
+    x.drawImage(image, 0, 0, n, n);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = color;
+  } else {
+    const g = x.createRadialGradient(64, 64, 0, 64, 64, 64), rgb = hexToRgb(color).join(','), h = Math.min(brush.hardness, .98);
+    for (const [k, a] of [[0, 1], [.35, .7], [.7, .22], [1, 0]]) g.addColorStop(h + (1 - h) * k, `rgba(${rgb},${a})`);
+    x.fillStyle = g;
+  }
+  x.fillRect(0, 0, n, n);
+  if (tipCache.size > 60) tipCache.clear();
+  tipCache.set(key, c);
   return c;
 }
 
@@ -327,18 +417,18 @@ function render() { frame = 0; flush(); drawView(); }
 
 function applyStroke(target, {x, y, w, h}) {
   let src = strokeC;
-  if (stroke.tool.grain) {
+  if (stroke.grain) {
     tctx.globalCompositeOperation = 'source-over';
     tctx.clearRect(x, y, w, h);
     tctx.drawImage(strokeC, x, y, w, h, x, y, w, h);
     tctx.globalCompositeOperation = 'destination-in';
-    tctx.fillStyle = grain; tctx.fillRect(x, y, w, h);
+    tctx.fillStyle = grainPattern(stroke.grain); tctx.fillRect(x, y, w, h);
     tctx.globalCompositeOperation = 'source-over';
     src = tmpC;
   }
   target.save();
   target.globalAlpha = stroke.opacity;
-  target.globalCompositeOperation = stroke.tool.erase ? 'destination-out' : stroke.layer.lock ? 'source-atop' : 'source-over';
+  target.globalCompositeOperation = stroke.erase ? 'destination-out' : stroke.layer.lock ? 'source-atop' : 'source-over';
   target.drawImage(src, x, y, w, h, x, y, w, h);
   target.restore();
 }
@@ -414,11 +504,81 @@ new ResizeObserver(() => {
   if (ready) drawView();
 }).observe(stage);
 
-/* ---------- stroke engine ---------- */
-function radius(p) {
-  const k = S.pressure ? stroke.tool.min + (1 - stroke.tool.min) * p : 1;
-  return Math.max(.5, stroke.size * k / 2);
+/* ---------- brush engine ---------- */
+// Draws one brush into any context: the live stroke, a library preview or the editor's test pad.
+function makePainter(ctx, brush, o) { // o: color, size, pressure, mirrorW, mark(x, y, reach)
+  const image = brush.tip === 'image' && tipImages.has(brush.image);
+  const hardRound = !image && brush.hardness >= .99;
+  // a plain solid brush is drawn as joined shapes, which gives cleaner edges than repeated dabs
+  const solid = hardRound && brush.roundness >= .99 && brush.flow >= .99 && !brush.sizeJitter && !brush.scatter && !(o.pressure && brush.pressureFlow);
+  const tip = hardRound ? null : tipCanvas(brush, o.color);
+  const radius = p => Math.max(.4, o.size * (o.pressure ? 1 - brush.pressureSize * (1 - p) : 1) / 2);
+  const step = p => Math.max(.6, radius(p) * 2 * brush.spacing);
+  let rest = 0, heading = 0;
+  function both(fn) {
+    fn();
+    if (o.mirrorW) { ctx.save(); ctx.transform(-1, 0, 0, 1, o.mirrorW, 0); fn(); ctx.restore(); }
+  }
+  const mark = (x, y, r) => o.mark?.(x, y, r);
+  function dab(pt) {
+    const r = radius(pt.p) * (1 - brush.sizeJitter * Math.random());
+    let {x, y} = pt;
+    if (brush.scatter) {
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * brush.scatter * o.size;
+      x += Math.cos(a) * d; y += Math.sin(a) * d;
+    }
+    const angle = brush.angle * Math.PI / 180 + (brush.follow ? heading : 0) + brush.angleJitter * (Math.random() * 2 - 1) * Math.PI;
+    const flow = brush.flow * (o.pressure ? 1 - brush.pressureFlow * (1 - pt.p) : 1);
+    both(() => {
+      ctx.globalAlpha = flow;
+      if (!tip) {
+        ctx.fillStyle = o.color;
+        ctx.beginPath(); ctx.ellipse(x, y, r, Math.max(.4, r * brush.roundness), angle, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(1, brush.roundness);
+        ctx.drawImage(tip, -r, -r, r * 2, r * 2);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    });
+    mark(x, y, image ? r * 1.45 : r);
+  }
+  function capsule(a, ra, b, rb) {
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    ctx.beginPath();
+    if (d <= Math.abs(ra - rb) + .01) {
+      const big = ra > rb ? a : b;
+      ctx.arc(big.x, big.y, Math.max(ra, rb), 0, Math.PI * 2);
+    } else {
+      const ang = Math.atan2(dy, dx), off = Math.acos((ra - rb) / d);
+      ctx.arc(a.x, a.y, ra, ang + off, ang - off + Math.PI * 2);
+      ctx.arc(b.x, b.y, rb, ang - off, ang + off);
+    }
+    ctx.fill();
+  }
+  function line(a, b) {
+    const ra = radius(a.p), rb = radius(b.p);
+    ctx.fillStyle = o.color;
+    both(() => capsule(a, ra, b, rb));
+    mark(a.x, a.y, ra); mark(b.x, b.y, rb);
+  }
+  return {
+    start(pt) { if (solid) line(pt, pt); else { dab(pt); rest = step(pt.p); } },
+    move(a, b) {
+      if (solid) return line(a, b);
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (!d) return;
+      heading = Math.atan2(dy, dx);
+      let at = rest;
+      while (at <= d) {
+        const f = at / d, pt = {x:a.x + dx * f, y:a.y + dy * f, p:a.p + (b.p - a.p) * f};
+        dab(pt); at += step(pt.p);
+      }
+      rest = at - d;
+    }
+  };
 }
+
 function grow(x, y, r) {
   const add = cx => {
     const box = {x0:cx - r - 2, y0:y - r - 2, x1:cx + r + 2, y1:y + r + 2};
@@ -427,44 +587,13 @@ function grow(x, y, r) {
   add(x); if (stroke.mirror) add(W - x);
   requestRender();
 }
-function paintBoth(fn) {
-  fn();
-  if (stroke.mirror) { sctx.setTransform(-1, 0, 0, 1, W, 0); fn(); sctx.setTransform(1, 0, 0, 1, 0, 0); }
-}
-function capsule(a, ra, b, rb) {
-  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-  sctx.beginPath();
-  if (d <= Math.abs(ra - rb) + .01) {
-    const big = ra > rb ? a : b;
-    sctx.arc(big.x, big.y, Math.max(ra, rb), 0, Math.PI * 2);
-  } else {
-    const ang = Math.atan2(dy, dx), off = Math.acos((ra - rb) / d);
-    sctx.arc(a.x, a.y, ra, ang + off, ang - off + Math.PI * 2);
-    sctx.arc(b.x, b.y, rb, ang - off, ang + off);
-  }
-  sctx.fill();
-}
-function stamp(pt) {
-  const t = stroke.tool, r = radius(pt.p);
-  const flow = t.flow * (t.pressureFlow && S.pressure ? .2 + .8 * pt.p : 1);
-  paintBoth(() => {
-    sctx.globalAlpha = flow;
-    if (t.stamp === 'nib') {
-      sctx.fillStyle = stroke.color;
-      sctx.beginPath(); sctx.ellipse(pt.x, pt.y, r, Math.max(.7, r * .16), -Math.PI / 4, 0, Math.PI * 2); sctx.fill();
-    } else sctx.drawImage(dabImage(t.stamp, stroke.color), pt.x - r, pt.y - r, r * 2, r * 2);
-    sctx.globalAlpha = 1;
-  });
-  grow(pt.x, pt.y, r);
-}
-const spacing = p => Math.max(.6, radius(p) * 2 * stroke.tool.spacing);
 
 let smearC, smx;
 function smearDab(from, to, size) {
   const h = size / 2, ctx = stroke.layer.ctx;
   if (!smearC) { smearC = makeCanvas(size, size); smx = smearC.getContext('2d'); }
   if (smearC.width !== size) smearC.width = smearC.height = size;
-  const mask = dabImage('smear', '#000000');
+  const mask = tipCanvas({tip:'round', hardness:.45}, '#000000');
   smx.globalCompositeOperation = 'source-over';
   smx.clearRect(0, 0, size, size);
   smx.drawImage(stroke.layer.canvas, Math.round(from.x - h), Math.round(from.y - h), size, size, 0, 0, size, size);
@@ -485,41 +614,29 @@ function smearDab(from, to, size) {
 }
 
 function segment(a, b) {
-  const kind = stroke.tool.kind;
-  if (kind === 'line') {
-    const ra = radius(a.p), rb = radius(b.p);
-    sctx.fillStyle = stroke.tool.erase ? '#000' : stroke.color;
-    paintBoth(() => capsule(a, ra, b, rb));
-    grow(a.x, a.y, ra); grow(b.x, b.y, rb);
-  } else if (kind === 'dab') {
-    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-    let at = stroke.rest;
-    while (at <= d && d > 0) {
-      const f = at / d, pt = {x:a.x + dx * f, y:a.y + dy * f, p:a.p + (b.p - a.p) * f};
-      stamp(pt); at += spacing(pt.p);
-    }
-    stroke.rest = at - d;
-  } else {
-    const size = Math.max(6, Math.round(radius(b.p) * 2)), step = Math.max(2, size * .08);
-    let from = stroke.smear, d = Math.hypot(b.x - from.x, b.y - from.y);
-    while (d >= step) {
-      const to = {x:from.x + (b.x - from.x) * step / d, y:from.y + (b.y - from.y) * step / d};
-      smearDab(from, to, size);
-      if (stroke.mirror) smearDab({x:W - from.x, y:from.y}, {x:W - to.x, y:to.y}, size);
-      grow(from.x, from.y, size / 2); grow(to.x, to.y, size / 2);
-      from = to; d = Math.hypot(b.x - from.x, b.y - from.y);
-    }
-    stroke.smear = from;
+  if (stroke.painter) return stroke.painter.move(a, b);
+  const size = Math.max(6, Math.round(stroke.size * (S.pressure ? .6 + .4 * b.p : 1))), step = Math.max(2, size * .08);
+  let from = stroke.smear, d = Math.hypot(b.x - from.x, b.y - from.y);
+  while (d >= step) {
+    const to = {x:from.x + (b.x - from.x) * step / d, y:from.y + (b.y - from.y) * step / d};
+    smearDab(from, to, size);
+    if (stroke.mirror) smearDab({x:W - from.x, y:from.y}, {x:W - to.x, y:to.y}, size);
+    grow(from.x, from.y, size / 2); grow(to.x, to.y, size / 2);
+    from = to; d = Math.hypot(b.x - from.x, b.y - from.y);
   }
+  stroke.smear = from;
 }
-function startStroke(pt, toolId = S.tool) {
-  const tool = TOOLS[toolId], layer = layers[active], set = S.tools[toolId];
+function startStroke(pt, tool = S.tool) {
+  const layer = layers[active], set = current(tool);
   if (!layer.visible) { toast('This layer is hidden. Show it to paint on it.'); return false; }
-  stroke = {tool, layer, color:S.color, size:set.size, opacity:set.opacity, strength:set.opacity,
-    buffered:tool.kind !== 'smudge', mirror:S.mirror, box:null, last:pt, raw:pt, rest:0, smear:pt};
-  if (tool.kind === 'smudge') { bctx.clearRect(0, 0, W, H); bctx.drawImage(layer.canvas, 0, 0); }
-  else if (tool.kind === 'dab') { stamp(pt); stroke.rest = spacing(pt.p); }
-  else segment(pt, pt);
+  stroke = {tool, erase:tool === 'eraser', layer, color:S.color, size:set.size, opacity:set.opacity, strength:set.opacity,
+    buffered:tool !== 'smudge', mirror:S.mirror, box:null, last:pt, raw:pt, smear:pt, grain:0, painter:null};
+  if (tool === 'smudge') { bctx.clearRect(0, 0, W, H); bctx.drawImage(layer.canvas, 0, 0); return true; }
+  const brush = activeBrush(tool);
+  stroke.grain = brush.grain;
+  stroke.painter = makePainter(sctx, brush, {color:stroke.erase ? '#000000' : S.color, size:set.size, pressure:S.pressure,
+    mirrorW:S.mirror ? W : 0, mark:grow});
+  stroke.painter.start(pt);
   return true;
 }
 function moveStroke(pt) {
@@ -542,7 +659,7 @@ function endStroke(end) {
       sctx.clearRect(r.x, r.y, r.w, r.h);
     } else before = bctx.getImageData(r.x, r.y, r.w, r.h);
     pushPixels(s.layer, r, before);
-    if (!s.tool.erase && s.buffered) addRecent(s.color);
+    if (!s.erase && s.buffered) addRecent(s.color);
   }
   stroke = null;
   afterEdit();
@@ -604,7 +721,7 @@ function floodFill(q) {
   tctx.clearRect(r.x, r.y, r.w, r.h);
   tctx.putImageData(img, r.x, r.y);
   layer.ctx.save();
-  layer.ctx.globalAlpha = S.tools.fill.opacity;
+  layer.ctx.globalAlpha = current('fill').opacity;
   layer.ctx.globalCompositeOperation = layer.lock ? 'source-atop' : 'source-over';
   layer.ctx.drawImage(tmpC, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
   layer.ctx.restore();
@@ -766,7 +883,7 @@ $('#hex').oninput = e => { const v = e.target.value.trim().replace(/^#?/, '#'); 
 $('#hex').onblur = () => showColor();
 
 /* ---------- tool options ---------- */
-let lastPaint = 'ink';
+let lastPaint = 'brush';
 const sizeFromSlider = v => Math.round(1 + (v / 100) ** 2 * 299);
 const sliderFromSize = s => Math.round(Math.sqrt((s - 1) / 299) * 100);
 function selectTool(id) {
@@ -774,15 +891,18 @@ function selectTool(id) {
   if (!['pick', 'hand'].includes(id)) lastPaint = id;
   document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === id));
   showOptions(); persist();
+  if (paints(id)) renderBrushes(); else showLibrary(false);
 }
 function showOptions() {
-  const t = TOOLS[S.tool], set = S.tools[S.tool], brush = ['line', 'dab', 'smudge'].includes(t.kind);
-  $('#toolName').textContent = t.name;
-  $('#optSize').hidden = $('#optSmooth').hidden = $('#optPressure').hidden = !brush;
-  $('#optOpacity').hidden = !(brush || t.kind === 'fill');
-  $('#optFinger').hidden = !brush;
-  $('#optTol').hidden = $('#optAll').hidden = t.kind !== 'fill';
-  $('#opacityLabel').textContent = t.kind === 'smudge' ? 'Strength' : 'Opacity';
+  const id = S.tool, set = current(), painted = paints(id), stroked = painted || id === 'smudge';
+  $('#brushBtn').hidden = !painted; $('#toolName').hidden = painted;
+  $('#toolName').textContent = TOOLS[id].name;
+  if (painted) { const b = activeBrush(); $('#brushName').textContent = b.name; drawSample($('#brushMini'), b); }
+  $('#optSize').hidden = $('#optSmooth').hidden = $('#optPressure').hidden = !stroked;
+  $('#optOpacity').hidden = !(stroked || id === 'fill');
+  $('#optFinger').hidden = !stroked;
+  $('#optTol').hidden = $('#optAll').hidden = id !== 'fill';
+  $('#opacityLabel').textContent = id === 'smudge' ? 'Strength' : 'Opacity';
   $('#size').value = sliderFromSize(set.size); $('#sizeOut').textContent = set.size + ' px';
   $('#opacity').value = Math.round(set.opacity * 100); $('#opacityOut').textContent = Math.round(set.opacity * 100) + '%';
   $('#smooth').value = S.smooth; $('#smoothOut').textContent = S.smooth + '%';
@@ -790,9 +910,9 @@ function showOptions() {
   $('#tolerance').value = S.tolerance; $('#tolOut').textContent = S.tolerance;
   $('#sampleAll').checked = S.sampleAll;
 }
-function setSize(px) { S.tools[S.tool].size = clamp(Math.round(px), 1, 300); showOptions(); persist(); }
+function setSize(px) { current().size = clamp(Math.round(px), 1, 300); showOptions(); persist(); }
 $('#size').oninput = e => setSize(sizeFromSlider(+e.target.value));
-$('#opacity').oninput = e => { S.tools[S.tool].opacity = e.target.value / 100; showOptions(); persist(); };
+$('#opacity').oninput = e => { current().opacity = e.target.value / 100; showOptions(); persist(); };
 $('#smooth').oninput = e => { S.smooth = +e.target.value; showOptions(); persist(); };
 $('#pressure').onchange = e => { S.pressure = e.target.checked; persist(); };
 $('#finger').onchange = e => { S.finger = e.target.checked; persist(); };
@@ -802,9 +922,259 @@ for (const [id, t] of Object.entries(TOOLS)) {
   const b = document.createElement('button');
   b.className = 'btn'; b.dataset.tool = id; b.innerHTML = icon(id);
   b.title = `${t.name} (${t.key.toUpperCase()})`; b.setAttribute('aria-label', t.name);
-  b.onclick = () => { selectTool(id); $('#app').dataset.sheet = ''; };
+  b.onclick = () => {
+    const again = S.tool === id && paints(id);
+    selectTool(id); $('#app').dataset.sheet = '';
+    if (again) showLibrary($('#library').hidden);
+  };
   $('#tools').insertBefore(b, $('.dock'));
 }
+
+/* ---------- brush library ---------- */
+const MAX_BRUSHES = 100;
+let brushSaveOff = false;
+const newId = () => 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+// Accept only known fields, in range. Used for stored brushes and for imported files.
+function cleanBrush(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const d = BRUSH_DEFAULTS;
+  const num = (key, lo, hi) => typeof raw[key] === 'number' && Number.isFinite(raw[key]) ? clamp(raw[key], lo, hi) : d[key];
+  const tip = raw.tip === 'image' ? 'image' : 'round';
+  if (tip === 'image' && !(typeof raw.image === 'string' && raw.image.length < 700000 && /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/.test(raw.image))) return null;
+  return {name:String(raw.name || d.name).slice(0, 40), tip, image:tip === 'image' ? raw.image : '',
+    size:Math.round(num('size', 1, 300)), opacity:num('opacity', .01, 1), flow:num('flow', .01, 1), spacing:num('spacing', .01, 2),
+    hardness:num('hardness', 0, 1), roundness:num('roundness', .05, 1), angle:num('angle', -180, 180), follow:raw.follow === true,
+    sizeJitter:num('sizeJitter', 0, 1), angleJitter:num('angleJitter', 0, 1), scatter:num('scatter', 0, 6), grain:num('grain', 0, 1),
+    pressureSize:num('pressureSize', 0, 1), pressureFlow:num('pressureFlow', 0, 1)};
+}
+async function saveBrushes() {
+  const warn = () => toast('This browser could not keep your brushes. Export the ones you want.');
+  if (!db || brushSaveOff) return warn();
+  try {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(myBrushes, 'brushes');
+    tx.onerror = tx.onabort = warn;
+  } catch { warn(); }
+}
+async function loadBrushes() {
+  for (const raw of await idbGet('brushes') || []) {
+    const b = cleanBrush(raw);
+    if (!b) continue;
+    if (b.tip === 'image') await loadTip(b.image).catch(() => {});
+    myBrushes.push({...b, id:raw.id});
+  }
+}
+// a sample S-shaped stroke, light at the ends and firm in the middle
+function drawSample(canvas, brush) {
+  const w = canvas.width, h = canvas.height, color = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000000';
+  let size = clamp(brush.size, 3, h * .42);
+  if (brush.scatter > .5) size = Math.min(size, h * .4 / brush.scatter);
+  const c = makeCanvas(w, h), x = c.getContext('2d');
+  const painter = makePainter(x, brush, {color, size, pressure:true});
+  let prev;
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, pt = {x:w * .08 + w * .84 * t, y:h / 2 - Math.sin(t * Math.PI * 2) * h * .2, p:.15 + .85 * Math.sin(t * Math.PI)};
+    if (i) painter.move(prev, pt); else painter.start(pt);
+    prev = pt;
+  }
+  if (brush.grain) { x.globalCompositeOperation = 'destination-in'; x.fillStyle = grainPattern(brush.grain); x.fillRect(0, 0, w, h); }
+  const out = canvas.getContext('2d');
+  out.clearRect(0, 0, w, h);
+  out.globalAlpha = brush.opacity; out.drawImage(c, 0, 0); out.globalAlpha = 1;
+}
+function showLibrary(open) {
+  $('#library').hidden = !open;
+  $('#brushBtn').setAttribute('aria-expanded', open);
+  if (open) { $('#app').dataset.sheet = ''; renderBrushes(); }
+}
+function renderBrushes() {
+  if ($('#library').hidden) return;
+  const list = $('#brushList'), sel = activeBrush();
+  list.textContent = '';
+  for (const b of allBrushes()) {
+    const row = document.createElement('button'), name = document.createElement('span'), c = makeCanvas(480, 76);
+    row.className = 'brush' + (b.id === sel.id ? ' on' : '');
+    row.dataset.brush = b.id;
+    row.setAttribute('aria-pressed', b.id === sel.id);
+    name.textContent = b.name;
+    drawSample(c, b);
+    row.append(name, c);
+    row.onclick = () => chooseBrush(b.id);
+    list.append(row);
+  }
+  list.querySelector('.on')?.scrollIntoView({block:'nearest'});
+  $('#brushEdit').textContent = sel.builtIn ? 'Edit a copy' : 'Edit';
+  $('#brushDelete').disabled = !!sel.builtIn;
+  $('#exportMine').disabled = !myBrushes.length;
+}
+function chooseBrush(id) { S[brushSlot()] = id; persist(); showOptions(); renderBrushes(); }
+function forgetUse(id) { delete S.use['brush:' + id]; delete S.use['eraser:' + id]; }
+function deleteDialog() {
+  const b = activeBrush();
+  if (b.builtIn) return;
+  openDialog(`<h2>Delete this brush?</h2><p id="delName"></p><div class="foot"><button data-close>Cancel</button><button class="primary" id="doDelete">Delete brush</button></div>`);
+  $('#delName').textContent = `"${b.name}" will be removed from this browser.`;
+  $('#doDelete').onclick = () => {
+    myBrushes = myBrushes.filter(x => x.id !== b.id);
+    forgetUse(b.id); closeDialog(); persist(); saveBrushes(); showOptions(); renderBrushes();
+  };
+}
+
+/* ---------- brush editor ---------- */
+const CONTROLS = { // key: [label, min, max, multiplier, unit]
+  Tip:{hardness:['Hardness', 0, 100, 100, '%'], roundness:['Roundness', 5, 100, 100, '%'], angle:['Angle', -180, 180, 1, '°']},
+  Stroke:{size:['Size', 1, 300, 1, ' px'], opacity:['Opacity', 1, 100, 100, '%'], flow:['Flow', 1, 100, 100, '%'], spacing:['Spacing', 1, 200, 100, '%']},
+  Randomness:{sizeJitter:['Size jitter', 0, 100, 100, '%'], angleJitter:['Angle jitter', 0, 100, 100, '%'], scatter:['Scatter', 0, 600, 100, '%']},
+  'Texture and pressure':{grain:['Paper grain', 0, 100, 100, '%'], pressureSize:['Pressure to size', 0, 100, 100, '%'], pressureFlow:['Pressure to flow', 0, 100, 100, '%']}
+};
+// turn any picture into a brush tip: transparency if it has some, otherwise dark areas paint
+async function tipFromFile(file) {
+  if (file.size > 10e6) throw new Error('too large');
+  const bmp = await createImageBitmap(file), k = 256 / Math.max(bmp.width, bmp.height);
+  const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const c = makeCanvas(w, h), x = c.getContext('2d');
+  x.drawImage(bmp, 0, 0, w, h);
+  const img = x.getImageData(0, 0, w, h), d = img.data;
+  let seeThrough = false, ink = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { seeThrough = true; break; }
+  for (let i = 0; i < d.length; i += 4) {
+    const a = seeThrough ? d[i + 3] : 255 - (.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]);
+    d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = a; ink = Math.max(ink, a);
+  }
+  if (ink < 16) throw new Error('empty');
+  x.putImageData(img, 0, 0);
+  const square = makeCanvas(256, 256);
+  square.getContext('2d').drawImage(c, (256 - w) / 2, (256 - h) / 2);
+  const url = square.toDataURL('image/png');
+  await loadTip(url);
+  return url;
+}
+function openEditor(source, isNew) {
+  const draft = {...source, builtIn:false};
+  if (isNew) draft.name = source.builtIn || findBrush(source.id) ? (source.name + ' copy').slice(0, 40) : source.name;
+  const control = ([key, [label]]) => `<label class="ctl">${label}<input type="range" id="c-${key}"><output id="o-${key}"></output></label>`;
+  openDialog(`<h2>${isNew ? 'New brush' : 'Edit brush'}</h2>
+    <div class="padbar"><canvas id="pad" width="768" height="240" aria-label="Brush test pad"></canvas><small>Draw on the pad to try it. Moving a slider redraws the sample.</small></div>
+    <label class="ctl">Name<input class="field" id="c-name" type="text" maxlength="40"></label>
+    <label class="ctl">Tip shape<select class="field" id="c-tip"><option value="round">Round</option><option value="image">From a picture</option></select></label>
+    <div><button class="textbtn" id="tipPick">Choose tip picture</button><input type="file" id="tipFile" accept="image/*" hidden></div>` +
+    Object.entries(CONTROLS).map(([group, list]) => `<fieldset><legend>${group}</legend>${Object.entries(list).map(control).join('')}` +
+      (group === 'Tip' ? '<label><input type="checkbox" id="c-follow"> Turn the tip with the stroke direction</label>' : '') + '</fieldset>').join('') +
+    `<div class="foot"><button data-close>Cancel</button><button class="primary" id="brushSave">Save brush</button></div>`, 'editor');
+
+  const pad = $('#pad'), px = pad.getContext('2d'), marks = makeCanvas(768, 240), mx = marks.getContext('2d');
+  let painter = null, last = null, queued = 0;
+  const sample = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; painter = null; if (pad.isConnected) drawSample(pad, draft); }); };
+  const padPoint = e => { const r = pad.getBoundingClientRect(); return {x:(e.clientX - r.left) * pad.width / r.width, y:(e.clientY - r.top) * pad.height / r.height, p:pressureOf(e)}; };
+  const paintPad = () => {
+    const c = makeCanvas(768, 240), x = c.getContext('2d');
+    x.drawImage(marks, 0, 0);
+    if (draft.grain) { x.globalCompositeOperation = 'destination-in'; x.fillStyle = grainPattern(draft.grain); x.fillRect(0, 0, 768, 240); }
+    px.clearRect(0, 0, 768, 240);
+    px.globalAlpha = draft.opacity; px.drawImage(c, 0, 0); px.globalAlpha = 1;
+  };
+  pad.onpointerdown = e => {
+    e.preventDefault(); pad.setPointerCapture(e.pointerId);
+    mx.clearRect(0, 0, 768, 240);
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000000';
+    painter = makePainter(mx, draft, {color, size:Math.min(draft.size, 120), pressure:true});
+    last = padPoint(e); painter.start(last); paintPad();
+  };
+  pad.onpointermove = e => {
+    if (!painter || !pad.hasPointerCapture(e.pointerId)) return;
+    const next = padPoint(e); painter.move(last, next); last = next; paintPad();
+  };
+
+  const show = () => {
+    for (const list of Object.values(CONTROLS)) for (const [key, [, min, max, mul, unit]] of Object.entries(list)) {
+      const input = $('#c-' + key), value = Math.round(draft[key] * mul);
+      input.min = min; input.max = max; input.value = value;
+      $('#o-' + key).textContent = value + unit;
+    }
+    $('#c-tip').value = draft.tip;
+    $('#c-follow').checked = draft.follow;
+    $('#c-hardness').disabled = draft.tip === 'image';
+  };
+  for (const list of Object.values(CONTROLS)) for (const [key, [, , , mul, unit]] of Object.entries(list))
+    $('#c-' + key).oninput = e => { draft[key] = e.target.value / mul; $('#o-' + key).textContent = e.target.value + unit; sample(); };
+  $('#c-name').value = draft.name;
+  $('#c-name').oninput = e => { draft.name = e.target.value; };
+  $('#c-follow').onchange = e => { draft.follow = e.target.checked; sample(); };
+  $('#c-tip').onchange = e => {
+    if (e.target.value === 'image' && !draft.image) { e.target.value = 'round'; $('#tipFile').click(); return; }
+    draft.tip = e.target.value; show(); sample();
+  };
+  $('#tipPick').onclick = () => $('#tipFile').click();
+  $('#tipFile').onchange = async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      draft.image = await tipFromFile(file);
+      draft.tip = 'image'; draft.spacing = Math.max(draft.spacing, .25);
+      show(); sample();
+    } catch { toast('That picture could not be used. Try a PNG or JPG with a dark shape on white.'); }
+  };
+  $('#brushSave').onclick = () => {
+    const clean = cleanBrush({...draft, name:draft.name.trim() || 'My brush'});
+    if (!clean) return toast('This brush could not be saved.');
+    if (isNew && myBrushes.length >= MAX_BRUSHES) return toast(`You can keep up to ${MAX_BRUSHES} brushes.`);
+    const id = isNew ? newId() : source.id;
+    const saved = {...clean, id};
+    if (isNew) myBrushes.push(saved); else myBrushes = myBrushes.map(b => b.id === id ? saved : b);
+    forgetUse(id);
+    S[brushSlot()] = id;
+    closeDialog(); persist(); saveBrushes(); showOptions(); renderBrushes();
+  };
+  show(); sample();
+}
+
+// previews are drawn in the text colour, so redraw them when the theme changes
+const retheme = () => { showOptions(); renderBrushes(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+new MutationObserver(retheme).observe(document.documentElement, {attributeFilter:['data-theme']});
+
+/* ---------- brush files ---------- */
+const brushFileText = list => JSON.stringify({app:'PAriPaint', type:'brushes', version:1, brushes:list.map(({id, builtIn, ...b}) => b)}, null, 1);
+function showText(text) {
+  openDialog(`<h2>Brush file</h2><p>Saving is not available here. Copy this text and keep it in a file ending in .json.</p><textarea class="field" readonly aria-label="Brush file text"></textarea><div class="foot"><button data-close>Close</button><button class="primary" id="copyText">Copy</button></div>`);
+  $('#dialog textarea').value = text;
+  $('#copyText').onclick = () => navigator.clipboard.writeText(text).then(() => toast('Copied.'), () => { $('#dialog textarea').select(); toast('Select the text and copy it.'); });
+}
+function exportBrushes(list, name) {
+  const text = brushFileText(list), safe = name.replace(/[^\p{L}\p{N} _-]+/gu, '').trim() || 'brush';
+  saveFile(`${safe}.paribrush.json`, new Blob([text], {type:'application/json'}), () => showText(text));
+}
+async function importBrushes(file) {
+  try {
+    if (file.size > 8e6) throw new Error('too large');
+    const data = JSON.parse(await file.text());
+    if (data?.type !== 'brushes' || !Array.isArray(data.brushes)) throw new Error('not a brush file');
+    const added = [];
+    for (const raw of data.brushes) {
+      if (myBrushes.length + added.length >= MAX_BRUSHES) break;
+      const b = cleanBrush(raw);
+      if (!b) continue;
+      if (b.tip === 'image') { try { await loadTip(b.image); } catch { continue; } }
+      added.push({...b, id:newId()});
+    }
+    if (!added.length) throw new Error('nothing usable');
+    myBrushes.push(...added);
+    S[brushSlot()] = added[0].id;
+    persist(); saveBrushes(); showOptions(); renderBrushes();
+    const skipped = data.brushes.length - added.length;
+    toast(`Imported ${added.length} brush${added.length > 1 ? 'es' : ''}${skipped ? `, skipped ${skipped}` : ''}.`);
+  } catch { toast('Nothing imported. Choose a PAriPaint brush file (.paribrush.json).'); }
+}
+$('#brushBtn').onclick = () => showLibrary($('#library').hidden);
+$('#libClose').onclick = () => showLibrary(false);
+$('#brushNew').onclick = () => openEditor({...BRUSH_DEFAULTS, id:'', name:'My brush'}, true);
+$('#brushEdit').onclick = () => { const b = activeBrush(); openEditor(b, !!b.builtIn); };
+$('#brushDelete').onclick = deleteDialog;
+$('#brushImport').onclick = () => $('#brushFile').click();
+$('#brushFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBrushes(f); };
+$('#brushExport').onclick = () => { const b = activeBrush(); exportBrushes([b], b.name); };
+$('#exportMine').onclick = () => exportBrushes(myBrushes, 'My PAriPaint brushes');
 
 /* ---------- pointer input ---------- */
 const pts = new Map();
@@ -834,6 +1204,7 @@ stage.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   $('#app').dataset.sheet = '';
+  showLibrary(false);
   try { stage.setPointerCapture(e.pointerId); } catch {}
   const p = local(e);
   if (e.pointerType === 'pen') {
@@ -920,9 +1291,9 @@ stage.addEventListener('wheel', e => {
 }, {passive:false});
 document.addEventListener('gesturestart', e => e.preventDefault());
 function moveCursor(e, p) {
-  const c = $('#cursor'), t = TOOLS[S.tool];
-  if (e.pointerType === 'touch' || !['line', 'dab', 'smudge'].includes(t.kind)) { c.hidden = true; return; }
-  const d = Math.max(3, S.tools[S.tool].size * view.scale);
+  const c = $('#cursor');
+  if (e.pointerType === 'touch' || !(paints(S.tool) || S.tool === 'smudge')) { c.hidden = true; return; }
+  const d = Math.max(3, current().size * view.scale);
   c.hidden = false;
   c.style.width = c.style.height = d + 'px';
   c.style.transform = `translate(${p.x - d / 2}px,${p.y - d / 2}px)`;
@@ -935,9 +1306,12 @@ function toast(msg) {
   t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
 }
-function openDialog(html) { $('#dialog').innerHTML = html; $('#modal').hidden = false; $('#dialog').querySelector('button,input')?.focus(); }
+function openDialog(html, kind = '') {
+  $('#dialog').innerHTML = html; $('#dialog').className = 'dialog ' + kind; $('#modal').hidden = false;
+  $('#dialog').scrollTop = 0; $('#dialog').querySelector('button,input')?.focus({preventScroll:true});
+}
 function closeDialog() { $('#modal').hidden = true; $('#dialog').textContent = ''; }
-$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.dataset.close !== undefined) closeDialog(); });
+$('#modal').addEventListener('click', e => { if ((e.target.id === 'modal' && !$('#dialog').classList.contains('editor')) || e.target.dataset.close !== undefined) closeDialog(); });
 
 const SIZES = [['Landscape', 2048, 1536], ['Portrait', 1536, 2048], ['Square', 2048, 2048], ['Phone wallpaper', 1080, 1920], ['Small square', 1024, 1024]];
 function newDialog() {
@@ -954,9 +1328,21 @@ function newDialog() {
   };
 }
 
-/* ---------- export ---------- */
+/* ---------- saving files ---------- */
 const toBlob = c => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('encode failed')), 'image/png'));
 const downloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
+async function saveFile(filename, blob, fallback) {
+  if (downloads) {
+    const api = await Promise.race([downloads, new Promise(r => setTimeout(r, 4000, null))]);
+    if (!api) return fallback();
+    try { await api.save({filename, data:blob}); toast('Saved.'); }
+    catch (err) { if (err.code !== 'declined') fallback(); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
 function showImage(blob) {
   openDialog(`<h2>Your painting</h2><p>Press and hold the picture (or right-click it) to save it.</p><img alt="Your painting"><div class="foot"><button data-close>Close</button></div>`);
   $('#dialog img').src = URL.createObjectURL(blob);
@@ -964,21 +1350,12 @@ function showImage(blob) {
 async function exportPNG() {
   if (stroke) return;
   flush();
-  const blob = await toBlob(comp), filename = `PAriPaint-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.png`;
-  if (downloads) {
-    const api = await Promise.race([downloads, new Promise(r => setTimeout(r, 4000, null))]);
-    if (!api) return showImage(blob);
-    try { await api.save({filename, data:blob}); toast('Image saved.'); }
-    catch (err) { if (err.code !== 'declined') showImage(blob); }
-    return;
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  const blob = await toBlob(comp);
+  await saveFile(`PAriPaint-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.png`, blob, () => showImage(blob));
 }
 
 /* ---------- autosave (this browser only) ---------- */
-let db = null, saveTimer = 0, saveSeq = 0;
+let db = null, saveTimer = 0, saveSeq = 0, docSaveOff = false;
 const status = t => { $('#saveState').textContent = t; };
 function openDB() {
   return new Promise((ok, no) => {
@@ -990,7 +1367,7 @@ function openDB() {
   });
 }
 function scheduleSave() {
-  if (!db) return status('Not autosaving');
+  if (!db || docSaveOff) return status('Not autosaving');
   status('Saving…');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 900);
@@ -1012,12 +1389,12 @@ async function saveNow() {
   } catch { status('Could not save'); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) saveNow(); });
+const idbGet = key => new Promise((ok, no) => {
+  const q = db.transaction('kv').objectStore('kv').get(key);
+  q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+});
 async function restore() {
-  db = await openDB();
-  const saved = await new Promise((ok, no) => {
-    const q = db.transaction('kv').objectStore('kv').get('doc');
-    q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
-  });
+  const saved = await idbGet('doc');
   if (!saved) return false;
   setupDoc(saved.w, saved.h);
   paper = saved.paper; paperOn = saved.paperOn;
@@ -1052,10 +1429,11 @@ $('#alphaLock').onchange = e => { layers[active].lock = e.target.checked; schedu
 $('#paperColor').oninput = e => { paper = e.target.value; markAll(); scheduleSave(); };
 $('#paperOn').onchange = e => { paperOn = e.target.checked; markAll(); scheduleSave(); };
 for (const [btn, sheet] of [['#colorBtn', 'color'], ['#layerBtn', 'layers']])
-  $(btn).onclick = () => { const a = $('#app'); a.dataset.sheet = a.dataset.sheet === sheet ? '' : sheet; };
+  $(btn).onclick = () => { const a = $('#app'); showLibrary(false); a.dataset.sheet = a.dataset.sheet === sheet ? '' : sheet; };
 
 addEventListener('keydown', e => {
   if (!$('#modal').hidden) { if (e.key === 'Escape') closeDialog(); return; }
+  if (e.key === 'Escape') { showLibrary(false); return; }
   if (e.target.matches('input[type=text],input:not([type]),[contenteditable="true"],select')) return;
   const k = e.key.toLowerCase();
   if (e.ctrlKey || e.metaKey) {
@@ -1066,11 +1444,17 @@ addEventListener('keydown', e => {
   }
   if (e.altKey) return;
   if (e.code === 'Space') { if (e.target === document.body) { spaceDown = true; e.preventDefault(); } }
-  else if (k === '[') setSize(S.tools[S.tool].size * .85 - .5);
-  else if (k === ']') setSize(S.tools[S.tool].size * 1.18 + .5);
+  else if (k === '[') setSize(current().size * .85 - .5);
+  else if (k === ']') setSize(current().size * 1.18 + .5);
   else if (k === '0') fit();
   else if (k === 'f') flipView();
-  else { const id = Object.keys(TOOLS).find(i => TOOLS[i].key === k); if (id) selectTool(id); }
+  else {
+    const id = Object.keys(TOOLS).find(i => TOOLS[i].key === k);
+    if (!id) return;
+    const again = id === S.tool && paints(id);
+    selectTool(id);
+    if (again) showLibrary($('#library').hidden);
+  }
 });
 addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 
@@ -1078,21 +1462,26 @@ addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 async function start() {
   setColor(S.color);
   renderSwatches();
-  selectTool(S.tool);
   let restored = false;
-  try { restored = await restore(); } catch { db = null; }
+  try { db = await openDB(); } catch {}
+  if (db) {
+    try { await loadBrushes(); } catch { brushSaveOff = true; } // never overwrite what could not be read
+    try { restored = await restore(); } catch { docSaveOff = true; }
+  }
   if (!restored) {
     const r = stage.getBoundingClientRect(), tall = r.height > r.width;
     setupDoc(tall ? 1536 : 2048, tall ? 2048 : 1536);
     layers = [makeLayer()];
   }
+  selectTool(S.tool);
   ready = true;
   fit(); markAll(); renderLayers();
   if (restored) hideHint();
   $('#undo').disabled = $('#redo').disabled = true;
-  status(db ? (restored ? 'Restored your painting' : 'Autosave on') : 'Not autosaving');
+  status(db && !docSaveOff ? (restored ? 'Restored your painting' : 'Autosave on') : 'Not autosaving');
 }
 start();
+
 </script>
 </body>
 </html>
