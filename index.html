@@ -230,9 +230,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     <button class="btn" id="flip" aria-pressed="false" aria-label="Flip view" title="Flip view (F)"><svg class="i"><use href="#i-flip"/></svg></button>
     <button class="btn" id="fit" aria-label="Fit canvas to screen" title="Fit to screen (0)"><svg class="i"><use href="#i-fit"/></svg></button>
     <span class="sep"></span>
-    <button class="btn" id="newDoc" aria-label="Start menu and new canvas" title="Start menu"><svg class="i"><use href="#i-home"/></svg></button>
-    <button class="btn" id="export" aria-label="Save as PNG" title="Save as PNG (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg></button>
     <button class="btn" id="exit" aria-label="Exit" title="Exit"><svg class="i"><use href="#i-exit"/></svg></button>
+    <button class="btn" id="export" aria-label="Save as PNG" title="Save as PNG (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg></button>
     <claude-share></claude-share>
   </header>
 
@@ -1478,7 +1477,7 @@ function openStart() {
   showLibrary(false); $('#app').dataset.sheet = '';
   const box = $('#start');
   box.innerHTML = `<div class="startbox"><h1>PAri<b>Paint</b></h1>
-    <p>${hasWork ? 'Starting a new canvas replaces your current one. Save it as a PNG first if you want to keep it.' : 'Choose a canvas to start.'}</p>
+    <p>${hasWork && (!db || docSaveOff) ? 'This browser is not autosaving, so continue and save a PNG before you close the page. ' : ''}${hasWork ? 'Starting a new canvas replaces your current one. Save it as a PNG first if you want to keep it.' : 'Choose a canvas to start.'}</p>
     ${hasWork ? '<button id="resume"><span>Continue your artwork<br><small></small></span></button>' : ''}
     <h2>Painting</h2><div class="cards">${SIZES.map(([n, w, h]) => card(n, w, h, false)).join('')}</div>
     ${customRow('custom', 2000, 2000, 4096, 'Create custom canvas')}
@@ -1512,12 +1511,12 @@ const CHEERS = [
   "You put something on a blank canvas that wasn't there before. I think that's pretty great."
 ];
 let lastCheer = -1;
-const catSvg = asleep => `<svg class="cat" viewBox="0 0 160 144" role="img" aria-label="${asleep ? 'A sleeping orange cat' : 'A smiling orange cat'}">
+const catSvg = () => `<svg class="cat" viewBox="0 0 160 144" role="img" aria-label="A smiling orange cat">
   <path class="tail" d="M112 122q34 6 30-30"/>
   <ellipse class="fur" cx="78" cy="112" rx="42" ry="30"/><ellipse class="light" cx="78" cy="120" rx="22" ry="19"/>
   <path class="fur" d="M36 46L34 8l32 20h24l32-20-2 38z"/><path class="pink" d="M42 32l-1-13 13 8zM114 32l1-13-13 8z"/>
   <ellipse class="fur" cx="78" cy="62" rx="46" ry="38"/><ellipse class="light" cx="78" cy="77" rx="23" ry="16"/>
-  ${asleep ? '<path class="dark" d="M52 60q8 7 16 0M88 60q8 7 16 0"/>' : '<ellipse class="eye" cx="60" cy="59" rx="6" ry="8"/><ellipse class="eye" cx="96" cy="59" rx="6" ry="8"/>'}
+  <ellipse class="eye" cx="60" cy="59" rx="6" ry="8"/><ellipse class="eye" cx="96" cy="59" rx="6" ry="8"/>
   <path class="pink" d="M73 69h10l-5 6z"/><path class="dark" d="M78 75q-3 8-11 4M78 75q3 8 11 4"/>
   <path class="dark" d="M38 70l-18-3M39 78l-17 4M118 70l18-3M117 78l17 4"/>
   <ellipse class="light" cx="62" cy="138" rx="12" ry="6"/><ellipse class="light" cx="94" cy="138" rx="12" ry="6"/></svg>`;
@@ -1527,15 +1526,16 @@ function catDialog() {
   let i;
   do i = Math.floor(Math.random() * CHEERS.length); while (i === lastCheer);
   lastCheer = i;
-  openDialog(`${catSvg(false)}<h2>Mochi says</h2><p id="cheer"></p><div class="foot"><button id="rest">Take a break</button><button class="primary" data-close>Keep drawing</button></div>`, 'catbox');
+  openDialog(`${catSvg()}<h2>Mochi says</h2><p id="cheer"></p><div class="foot"><button id="rest">Take a break</button><button class="primary" data-close>Keep drawing</button></div>`, 'catbox');
   $('#cheer').textContent = CHEERS[i];
   $('#dialog .primary').focus();
-  $('#rest').onclick = restDialog;
+  $('#rest').onclick = takeBreak;
 }
-function restDialog() {
-  const kept = db && !docSaveOff;
-  if (kept && saveTimer) saveNow();
-  openDialog(`${catSvg(true)}<h2>Rest well</h2><p>${kept ? 'Your artwork autosaves on this device. You can close the page now.' : 'This browser is not autosaving. Save a PNG before you close the page.'}</p><p>Come back when you feel like it. No rush.</p><div class="foot"><button class="primary" data-close>Back to my art</button></div>`, 'catbox');
+// a break goes back to the start menu, where the artwork can be continued
+function takeBreak() {
+  if (db && !docSaveOff && saveTimer) saveNow();
+  closeDialog();
+  openStart();
 }
 $('#exit').onclick = catDialog;
 
@@ -1635,7 +1635,6 @@ async function restore() {
 $('#undo').onclick = undo;
 $('#redo').onclick = redo;
 $('#fit').onclick = fit;
-$('#newDoc').onclick = openStart;
 $('#export').onclick = () => exportPNG();
 function flipView() {
   const c = {x:stageW / 2, y:stageH / 2}, q = toDoc(c);
