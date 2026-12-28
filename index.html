@@ -63,7 +63,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 #cursor{position:absolute;left:0;top:0;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.65);border-radius:50%;pointer-events:none}
 .pill{position:absolute;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;pointer-events:none;width:max-content;max-width:calc(100% - 24px);text-align:center}
 #hint{bottom:14px;color:var(--muted)}
-#toast{top:12px}
+#toast{position:fixed;top:12px;z-index:30}
 
 .side{grid-area:side;border-left:1px solid var(--line);overflow:auto;min-height:0;background:var(--panel)}
 .sec{padding:12px}
@@ -133,6 +133,25 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 .ctl input.field,.ctl select{grid-column:2/4;width:100%;-webkit-user-select:text;user-select:text}
 .dialog textarea{width:100%;height:160px;font:12px ui-monospace,monospace;-webkit-user-select:text;user-select:text}
 
+#start{position:fixed;inset:0;z-index:15;background:var(--panel);overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.startbox{max-width:720px;margin:0 auto}
+#start h1{font:700 34px/1 var(--display);letter-spacing:-.02em;margin:0 0 6px}
+#start h1 b{color:var(--accent)}
+#start h2{font:700 18px/1.2 var(--display);margin:24px 0 4px}
+#start p{margin:0 0 10px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:12px 8px;min-height:104px;background:var(--field);border-color:var(--line)}
+.card:hover{border-color:var(--accent)}
+.card i{display:block;border:1.5px solid var(--muted);border-radius:2px}
+.card.px i{background:conic-gradient(var(--muted) 25%,transparent 0 50%,var(--muted) 0 75%,transparent 0) 0 0/12px 12px}
+.card small{color:var(--muted)}
+#resume{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:10px;background:var(--field);border-color:var(--accent);text-align:left}
+#resume canvas{max-width:96px;max-height:72px;border:1px solid var(--line);background:#fff}
+.custom{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-top:10px}
+.custom label{display:flex;flex-direction:column;gap:3px;color:var(--muted)}
+.custom input{width:96px;-webkit-user-select:text;user-select:text}
+.custom button{padding:6px 14px;border-color:var(--line);font-weight:600}
+
 @media (max-width:760px){
   .library{position:fixed;left:0;right:0;bottom:calc(51px + env(safe-area-inset-bottom));margin:0;width:auto;max-height:62%;border-radius:12px 12px 0 0}
   .brushpick{min-width:0}
@@ -158,6 +177,10 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4c-5 2-9 6-11 9l3 3c3-2 6-7 8-12zM9 13c-4 0-3 5-6 6 3 2 9 1 9-3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19L19 5"/></symbol>
+  <symbol id="i-rect" viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/></symbol>
+  <symbol id="i-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="7"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 15l9-10 7 6-8 9H8l-4-5zM9 10l7 6M12 20h8"/></symbol>
   <symbol id="i-smudge" viewBox="0 0 24 24"><path d="M10 13V5a2 2 0 014 0v6l4 1.5a2.5 2.5 0 011.5 3L18 21h-7l-5-6 1.5-1.5L10 15"/></symbol>
@@ -195,7 +218,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     <button class="btn" id="flip" aria-pressed="false" aria-label="Flip view" title="Flip view (F)"><svg class="i"><use href="#i-flip"/></svg></button>
     <button class="btn" id="fit" aria-label="Fit canvas to screen" title="Fit to screen (0)"><svg class="i"><use href="#i-fit"/></svg></button>
     <span class="sep"></span>
-    <button class="btn" id="newDoc" aria-label="New canvas" title="New canvas"><svg class="i"><use href="#i-new"/></svg></button>
+    <button class="btn" id="newDoc" aria-label="Start menu and new canvas" title="Start menu"><svg class="i"><use href="#i-home"/></svg></button>
     <button class="btn" id="export" aria-label="Save as PNG" title="Save as PNG (Ctrl+S)"><svg class="i"><use href="#i-save"/></svg></button>
     <claude-share></claude-share>
   </header>
@@ -210,6 +233,9 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     <label id="optFinger"><input type="checkbox" id="finger"> Finger draws</label>
     <label id="optTol">Tolerance <input type="range" id="tolerance" min="0" max="128"><output id="tolOut"></output></label>
     <label id="optAll"><input type="checkbox" id="sampleAll"> Read all layers</label>
+    <label id="optPerfect"><input type="checkbox" id="perfect"> Pixel-perfect</label>
+    <label id="optFilled"><input type="checkbox" id="filled"> Filled</label>
+    <label id="optGrid"><input type="checkbox" id="grid"> Grid</label>
   </div>
 
   <nav class="tools" id="tools" aria-label="Tools">
@@ -223,7 +249,6 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     <canvas id="view" aria-label="Painting canvas"></canvas>
     <div id="cursor" hidden></div>
     <div class="pill" id="hint">Draw here. Two fingers move and zoom, two-finger tap undoes.</div>
-    <div class="pill" id="toast" role="status" hidden></div>
   </main>
 
   <section class="library" id="library" aria-label="Brushes" hidden>
@@ -270,6 +295,8 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
   </aside>
 </div>
 
+<div id="start" role="dialog" aria-modal="true" aria-label="Start menu" hidden></div>
+<div class="pill" id="toast" role="status" hidden></div>
 <div class="modal" id="modal" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -282,6 +309,9 @@ const MAX_LAYERS = 12;
 const TOOLS = {
   brush:  {name:'Brush',      key:'b'},
   eraser: {name:'Eraser',     key:'e'},
+  line:    {name:'Line',      key:'l', pixelOnly:true},
+  rect:    {name:'Rectangle', key:'r', pixelOnly:true},
+  ellipse: {name:'Ellipse',   key:'o', pixelOnly:true},
   smudge: {name:'Smudge',     key:'s', size:56, opacity:.8},
   fill:   {name:'Fill',       key:'g'},
   pick:   {name:'Eyedropper', key:'i'},
@@ -307,7 +337,7 @@ const allBrushes = () => [...BUILT_IN, ...myBrushes];
 const findBrush = id => allBrushes().find(b => b.id === id);
 
 const S = {tool:'brush', brush:'ink', eraserBrush:'hard', color:'#23306b', smooth:35, pressure:true, finger:true, tolerance:32,
-  sampleAll:true, mirror:false, recent:[], use:{}};
+  sampleAll:true, mirror:false, recent:[], use:{}, perfect:true, filled:false, grid:true};
 try { Object.assign(S, JSON.parse(localStorage.getItem('paripaint.settings')) || {}); } catch {}
 // settings saved before the brush library had one tool per brush
 const OLD_BRUSH_TOOLS = ['ink', 'pencil', 'marker', 'nib', 'air'];
@@ -330,14 +360,16 @@ function activeBrush(tool = S.tool) {
 }
 // size and opacity are remembered for each tool and brush
 function current(tool = S.tool) {
+  if (pixel) return S.use['pixel:' + tool] || (S.use['pixel:' + tool] = {size:1, opacity:1});
   const b = paints(tool) ? activeBrush(tool) : null, key = b ? tool + ':' + b.id : tool, base = b || TOOLS[tool];
   return S.use[key] || (S.use[key] = {size:base.size || 1, opacity:base.opacity || 1});
 }
 
 /* ---------- document ---------- */
-let W = 0, H = 0, paper = '#ffffff', paperOn = true, layers = [], active = 0, layerSeq = 0, docGen = 0;
+let pixel = false, W = 0, H = 0, paper = '#ffffff', paperOn = true, layers = [], active = 0, layerSeq = 0, docGen = 0;
 let comp, cctx, strokeC, sctx, previewC, pctx, tmpC, tctx, backC, bctx;
 const stage = $('#stage'), viewC = $('#view'), vctx = viewC.getContext('2d');
+const maxZoom = () => pixel ? 128 : 32;
 const view = {cx:0, cy:0, scale:1, rot:0, flip:false};
 let undoStack = [], redoStack = [], stroke = null, ready = false;
 
@@ -348,12 +380,14 @@ function makeLayer(name) {
   setCanvas(l, makeCanvas());
   return l;
 }
-function setupDoc(w, h) {
+function setupDoc(w, h, isPixel = false) {
+  pixel = isPixel; view.rot = 0; view.flip = false; checker = null;
   W = w; H = h; docGen++; layerSeq = 0; layers = []; active = 0; stroke = null; undoStack = []; redoStack = [];
   comp = makeCanvas(); strokeC = makeCanvas(); previewC = makeCanvas(); tmpC = makeCanvas(); backC = makeCanvas();
   cctx = comp.getContext('2d'); sctx = strokeC.getContext('2d'); pctx = previewC.getContext('2d');
   tctx = tmpC.getContext('2d'); bctx = backC.getContext('2d');
-  $('#docInfo').textContent = W + ' × ' + H;
+  $('#docInfo').textContent = W + ' × ' + H + (pixel ? ' pixels' : '');
+  $('#flip').setAttribute('aria-pressed', false);
 }
 
 /* ---------- brush tips and paper grain ---------- */
@@ -465,14 +499,21 @@ function drawView() {
   vctx.restore();
   if (!paperOn) {
     if (!checker) {
-      const c = makeCanvas(32, 32), x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, 32, 32); x.fillStyle = '#d4d4d4'; x.fillRect(0, 0, 16, 16); x.fillRect(16, 16, 16, 16);
+      const k = pixel ? 1 : 16, c = makeCanvas(k * 2, k * 2), x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, k * 2, k * 2); x.fillStyle = '#d4d4d4'; x.fillRect(0, 0, k, k); x.fillRect(k, k, k, k);
       checker = vctx.createPattern(c, 'repeat');
     }
+    vctx.imageSmoothingEnabled = !pixel;
     vctx.fillStyle = checker; vctx.fillRect(0, 0, W, H);
   }
-  vctx.imageSmoothingEnabled = view.scale < 4;
+  vctx.imageSmoothingEnabled = !pixel && view.scale < 4;
   vctx.drawImage(comp, 0, 0);
+  if (pixel && S.grid && view.scale >= 6) {
+    vctx.strokeStyle = 'rgba(128,128,128,.45)'; vctx.lineWidth = 1 / view.scale; vctx.beginPath();
+    for (let x = 0; x <= W; x++) { vctx.moveTo(x, 0); vctx.lineTo(x, H); }
+    for (let y = 0; y <= H; y++) { vctx.moveTo(0, y); vctx.lineTo(W, y); }
+    vctx.stroke();
+  }
   if (S.mirror) {
     vctx.strokeStyle = '#3350d4'; vctx.lineWidth = 1.5 / view.scale; vctx.setLineDash([8 / view.scale, 6 / view.scale]);
     vctx.beginPath(); vctx.moveTo(W / 2, 0); vctx.lineTo(W / 2, H); vctx.stroke(); vctx.setLineDash([]);
@@ -579,6 +620,64 @@ function makePainter(ctx, brush, o) { // o: color, size, pressure, mirrorW, mark
   };
 }
 
+// pixel studio: whole pixels only, no antialiasing
+function pixelLine(a, b, plot) {
+  let {x, y} = a;
+  const dx = Math.abs(b.x - x), dy = -Math.abs(b.y - y), sx = x < b.x ? 1 : -1, sy = y < b.y ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    plot(x, y);
+    if (x === b.x && y === b.y) return;
+    const e2 = err * 2;
+    if (e2 >= dy) { err += dy; x += sx; }
+    if (e2 <= dx) { err += dx; y += sy; }
+  }
+}
+function pixelShape(tool, a, b, filled, plot) {
+  if (tool === 'line') return pixelLine(a, b, plot);
+  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0 + 1) / 2, ry = (y1 - y0 + 1) / 2;
+  const inside = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1 &&
+    (tool === 'rect' || ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++)
+    if (inside(x, y) && (filled || !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1))) plot(x, y);
+}
+const pixelAt = (p, size) => ({x:Math.floor(p.x - (size - 1) / 2), y:Math.floor(p.y - (size - 1) / 2)});
+function plotPixel(x, y) {
+  const n = stroke.size;
+  sctx.fillStyle = stroke.erase ? '#000000' : stroke.color;
+  sctx.fillRect(x, y, n, n);
+  if (stroke.mirror) sctx.fillRect(W - x - n, y, n, n);
+  const add = cx => { stroke.box = union(stroke.box, {x0:cx, y0:y, x1:cx + n, y1:y + n}); };
+  add(x); if (stroke.mirror) add(W - x - n);
+  dirty = union(dirty, stroke.box);
+  requestRender();
+}
+function pixelMove(pt) {
+  const q = pixelAt(pt, stroke.size);
+  if (stroke.shape) { // redraw the whole shape while dragging
+    if (stroke.box) { const r = intRect(stroke.box); if (r) sctx.clearRect(r.x, r.y, r.w, r.h); dirty = union(dirty, stroke.box); stroke.box = null; }
+    pixelShape(stroke.tool, stroke.from, q, S.filled, plotPixel);
+    return;
+  }
+  const path = stroke.path;
+  pixelLine(path[path.length - 1], q, (x, y) => {
+    const last = path[path.length - 1];
+    if (x === last.x && y === last.y) return;
+    const prev = path[path.length - 2];
+    // pixel-perfect: drop the corner pixel of an L-shaped step
+    if (S.perfect && stroke.size === 1 && prev && Math.abs(prev.x - x) === 1 && Math.abs(prev.y - y) === 1) {
+      path.pop();
+      if (!path.some(o => o.x === last.x && o.y === last.y)) {
+        sctx.clearRect(last.x, last.y, 1, 1);
+        if (stroke.mirror) sctx.clearRect(W - 1 - last.x, last.y, 1, 1);
+      }
+    }
+    path.push({x, y});
+    plotPixel(x, y);
+  });
+}
+
 function grow(x, y, r) {
   const add = cx => {
     const box = {x0:cx - r - 2, y0:y - r - 2, x1:cx + r + 2, y1:y + r + 2};
@@ -632,6 +731,12 @@ function startStroke(pt, tool = S.tool) {
   stroke = {tool, erase:tool === 'eraser', layer, color:S.color, size:set.size, opacity:set.opacity, strength:set.opacity,
     buffered:tool !== 'smudge', mirror:S.mirror, box:null, last:pt, raw:pt, smear:pt, grain:0, painter:null};
   if (tool === 'smudge') { bctx.clearRect(0, 0, W, H); bctx.drawImage(layer.canvas, 0, 0); return true; }
+  if (pixel) {
+    const from = pixelAt(pt, set.size);
+    Object.assign(stroke, {pix:true, shape:!paints(tool), from, path:[from]});
+    if (stroke.shape) pixelShape(tool, from, from, S.filled, plotPixel); else plotPixel(from.x, from.y);
+    return true;
+  }
   const brush = activeBrush(tool);
   stroke.grain = brush.grain;
   stroke.painter = makePainter(sctx, brush, {color:stroke.erase ? '#000000' : S.color, size:set.size, pressure:S.pressure,
@@ -641,6 +746,7 @@ function startStroke(pt, tool = S.tool) {
 }
 function moveStroke(pt) {
   if (!stroke) return;
+  if (stroke.pix) { stroke.raw = pt; return pixelMove(pt); }
   const k = 1 - S.smooth / 100 * .9, a = stroke.last;
   const b = {x:a.x + (pt.x - a.x) * k, y:a.y + (pt.y - a.y) * k, p:a.p + (pt.p - a.p) * .5};
   stroke.raw = pt;
@@ -649,7 +755,7 @@ function moveStroke(pt) {
 }
 function endStroke(end) {
   if (!stroke) return;
-  segment(stroke.last, {x:end.x, y:end.y, p:stroke.last.p});
+  if (stroke.pix) pixelMove(end); else segment(stroke.last, {x:end.x, y:end.y, p:stroke.last.p});
   const s = stroke, r = s.box && intRect(s.box);
   if (r) {
     let before;
@@ -685,7 +791,7 @@ function floodFill(q) {
   if (!layer.visible) return toast('This layer is hidden. Show it to fill it.');
   flush();
   const d = (S.sampleAll ? cctx : layer.ctx).getImageData(0, 0, W, H).data;
-  const t = (y * W + x) * 4, tr = d[t], tg = d[t + 1], tb = d[t + 2], ta = d[t + 3], tol = S.tolerance;
+  const t = (y * W + x) * 4, tr = d[t], tg = d[t + 1], tb = d[t + 2], ta = d[t + 3], tol = pixel ? 0 : S.tolerance;
   const mask = new Uint8Array(W * H);
   const match = i => {
     if (mask[i]) return false;
@@ -712,7 +818,7 @@ function floodFill(q) {
   const img = new ImageData(r.w, r.h), [cr, cg, cb] = hexToRgb(S.color);
   for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) {
     const px = r.x + i, py = r.y + j, k = py * W + px;
-    if (mask[k] || (px > 0 && mask[k - 1]) || (px < W - 1 && mask[k + 1]) || (py > 0 && mask[k - W]) || (py < H - 1 && mask[k + W])) {
+    if (mask[k] || (!pixel && ((px > 0 && mask[k - 1]) || (px < W - 1 && mask[k + 1]) || (py > 0 && mask[k - W]) || (py < H - 1 && mask[k + W])))) {
       const o = (j * r.w + i) * 4;
       img.data[o] = cr; img.data[o + 1] = cg; img.data[o + 2] = cb; img.data[o + 3] = 255;
     }
@@ -803,6 +909,7 @@ function renderLayers() {
     const l = layers[i], row = document.createElement('div');
     row.className = 'layer' + (i === active ? ' on' : '') + (l.visible ? '' : ' off');
     const thumb = makeCanvas(Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k)));
+    thumb.getContext('2d').imageSmoothingEnabled = !pixel;
     thumb.getContext('2d').drawImage(l.canvas, 0, 0, thumb.width, thumb.height);
     const name = document.createElement('span');
     name.textContent = l.name; name.title = 'Double-click to rename';
@@ -887,31 +994,42 @@ let lastPaint = 'brush';
 const sizeFromSlider = v => Math.round(1 + (v / 100) ** 2 * 299);
 const sliderFromSize = s => Math.round(Math.sqrt((s - 1) / 299) * 100);
 function selectTool(id) {
+  if (pixel ? id === 'smudge' : TOOLS[id].pixelOnly) id = 'brush';
   S.tool = id;
   if (!['pick', 'hand'].includes(id)) lastPaint = id;
   document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === id));
   showOptions(); persist();
-  if (paints(id)) renderBrushes(); else showLibrary(false);
+  if (paints(id) && !pixel) renderBrushes(); else showLibrary(false);
 }
 function showOptions() {
-  const id = S.tool, set = current(), painted = paints(id), stroked = painted || id === 'smudge';
+  const id = S.tool, set = current(), painted = paints(id) && !pixel, stroked = painted || id === 'smudge';
+  const drawsPixels = pixel && (paints(id) || TOOLS[id].pixelOnly);
+  document.querySelectorAll('[data-tool]').forEach(b => { b.hidden = pixel ? b.dataset.tool === 'smudge' : !!TOOLS[b.dataset.tool].pixelOnly; });
   $('#brushBtn').hidden = !painted; $('#toolName').hidden = painted;
-  $('#toolName').textContent = TOOLS[id].name;
+  $('#toolName').textContent = pixel && id === 'brush' ? 'Pencil' : TOOLS[id].name;
   if (painted) { const b = activeBrush(); $('#brushName').textContent = b.name; drawSample($('#brushMini'), b); }
-  $('#optSize').hidden = $('#optSmooth').hidden = $('#optPressure').hidden = !stroked;
-  $('#optOpacity').hidden = !(stroked || id === 'fill');
-  $('#optFinger').hidden = !stroked;
-  $('#optTol').hidden = $('#optAll').hidden = id !== 'fill';
+  $('#optSize').hidden = !(stroked || drawsPixels);
+  $('#optSmooth').hidden = $('#optPressure').hidden = !stroked;
+  $('#optOpacity').hidden = !(stroked || drawsPixels || id === 'fill');
+  $('#optFinger').hidden = !(stroked || drawsPixels);
+  $('#optTol').hidden = id !== 'fill' || pixel;
+  $('#optAll').hidden = id !== 'fill';
+  $('#optPerfect').hidden = !(pixel && id === 'brush' && set.size === 1);
+  $('#optFilled').hidden = !(pixel && (id === 'rect' || id === 'ellipse'));
+  $('#optGrid').hidden = !pixel;
+  $('#perfect').checked = S.perfect; $('#filled').checked = S.filled; $('#grid').checked = S.grid;
+  $('#size').min = pixel ? 1 : 0; $('#size').max = pixel ? 32 : 100;
   $('#opacityLabel').textContent = id === 'smudge' ? 'Strength' : 'Opacity';
-  $('#size').value = sliderFromSize(set.size); $('#sizeOut').textContent = set.size + ' px';
+  $('#size').value = pixel ? set.size : sliderFromSize(set.size); $('#sizeOut').textContent = set.size + ' px';
   $('#opacity').value = Math.round(set.opacity * 100); $('#opacityOut').textContent = Math.round(set.opacity * 100) + '%';
   $('#smooth').value = S.smooth; $('#smoothOut').textContent = S.smooth + '%';
   $('#pressure').checked = S.pressure; $('#finger').checked = S.finger;
   $('#tolerance').value = S.tolerance; $('#tolOut').textContent = S.tolerance;
   $('#sampleAll').checked = S.sampleAll;
 }
-function setSize(px) { current().size = clamp(Math.round(px), 1, 300); showOptions(); persist(); }
-$('#size').oninput = e => setSize(sizeFromSlider(+e.target.value));
+function setSize(px) { current().size = clamp(Math.round(px), 1, pixel ? 32 : 300); showOptions(); persist(); }
+$('#size').oninput = e => setSize(pixel ? +e.target.value : sizeFromSlider(+e.target.value));
+for (const key of ['perfect', 'filled', 'grid']) $('#' + key).onchange = e => { S[key] = e.target.checked; persist(); requestRender(); };
 $('#opacity').oninput = e => { current().opacity = e.target.value / 100; showOptions(); persist(); };
 $('#smooth').oninput = e => { S.smooth = +e.target.value; showOptions(); persist(); };
 $('#pressure').onchange = e => { S.pressure = e.target.checked; persist(); };
@@ -983,6 +1101,7 @@ function drawSample(canvas, brush) {
   out.globalAlpha = brush.opacity; out.drawImage(c, 0, 0); out.globalAlpha = 1;
 }
 function showLibrary(open) {
+  if (pixel) open = false;
   $('#library').hidden = !open;
   $('#brushBtn').setAttribute('aria-expanded', open);
   if (open) { $('#app').dataset.sheet = ''; renderBrushes(); }
@@ -1239,10 +1358,10 @@ stage.addEventListener('pointermove', e => {
   if (gesture && rec.type === 'touch') {
     if (touches().length < 2 || (tap && !tap.moved)) return;
     const g = pair();
-    view.scale = clamp(gesture.scale * g.d / Math.max(1, gesture.d), .02, 32);
+    view.scale = clamp(gesture.scale * g.d / Math.max(1, gesture.d), .02, maxZoom());
     let rot = gesture.rot + g.a - gesture.a;
     const square = Math.round(rot / (Math.PI / 2)) * (Math.PI / 2);
-    view.rot = Math.abs(rot - square) < .07 ? square : rot;
+    view.rot = pixel ? 0 : Math.abs(rot - square) < .07 ? square : rot;
     anchor(gesture.doc, g.c);
     requestRender();
     return;
@@ -1284,7 +1403,7 @@ stage.addEventListener('wheel', e => {
   if (e.shiftKey) view.cx -= e.deltaY || e.deltaX;
   else {
     const p = local(e), q = toDoc(p);
-    view.scale = clamp(view.scale * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), .02, 32);
+    view.scale = clamp(view.scale * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015)), .02, maxZoom());
     anchor(q, p);
   }
   requestRender();
@@ -1292,7 +1411,15 @@ stage.addEventListener('wheel', e => {
 document.addEventListener('gesturestart', e => e.preventDefault());
 function moveCursor(e, p) {
   const c = $('#cursor');
-  if (e.pointerType === 'touch' || !(paints(S.tool) || S.tool === 'smudge')) { c.hidden = true; return; }
+  if (e.pointerType === 'touch' || !(paints(S.tool) || S.tool === 'smudge' || (pixel && TOOLS[S.tool].pixelOnly))) { c.hidden = true; return; }
+  c.style.borderRadius = pixel ? '0' : '50%';
+  if (pixel) { // snap the outline to the pixels that will be painted
+    const n = current().size, q = pixelAt(toDoc(p), n), d = n * view.scale;
+    const left = view.cx + (q.x + (view.flip ? n : 0) - W / 2) * view.scale * (view.flip ? -1 : 1);
+    c.hidden = false; c.style.width = c.style.height = d + 'px';
+    c.style.transform = `translate(${left}px,${view.cy + (q.y - H / 2) * view.scale}px)`;
+    return;
+  }
   const d = Math.max(3, current().size * view.scale);
   c.hidden = false;
   c.style.width = c.style.height = d + 'px';
@@ -1313,20 +1440,54 @@ function openDialog(html, kind = '') {
 function closeDialog() { $('#modal').hidden = true; $('#dialog').textContent = ''; }
 $('#modal').addEventListener('click', e => { if ((e.target.id === 'modal' && !$('#dialog').classList.contains('editor')) || e.target.dataset.close !== undefined) closeDialog(); });
 
-const SIZES = [['Landscape', 2048, 1536], ['Portrait', 1536, 2048], ['Square', 2048, 2048], ['Phone wallpaper', 1080, 1920], ['Small square', 1024, 1024]];
-function newDialog() {
-  openDialog(`<h2>New canvas</h2><p>This replaces the current painting. Save it as a PNG first if you want to keep it.</p>` +
-    SIZES.map(([n, w, h], i) => `<label><input type="radio" name="size" id="size${i}" value="${i}"${w === W && h === H ? ' checked' : ''}> ${n}, ${w} × ${h}</label>`).join('') +
-    `<div class="foot"><button data-close>Cancel</button><button class="primary" id="create">Create canvas</button></div>`);
-  $('#create').onclick = () => {
-    const pick = $('#dialog input:checked');
-    const [, w, h] = SIZES[pick ? +pick.value : 0];
-    closeDialog();
-    paper = '#ffffff'; paperOn = true;
-    setupDoc(w, h); layers = [makeLayer()];
-    fit(); afterEdit();
-  };
+/* ---------- start menu ---------- */
+const SIZES = [['Landscape', 2048, 1536], ['Portrait', 1536, 2048], ['Square', 2048, 2048], ['HD screen', 1920, 1080],
+  ['Phone wallpaper', 1080, 1920], ['A4 at 300 dpi', 2480, 3508]];
+const PIXEL_SIZES = [16, 32, 64, 128, 256];
+const MAX_AREA = 9e6;
+let hasWork = false;
+const card = (name, w, h, isPixel) => {
+  const k = 48 / Math.max(w, h);
+  return `<button class="card${isPixel ? ' px' : ''}" data-w="${w}" data-h="${h}" data-pixel="${isPixel ? 1 : ''}"><i style="width:${Math.round(w * k)}px;height:${Math.round(h * k)}px"></i>${name}<small>${w} × ${h}</small></button>`;
+};
+const customRow = (id, w, h, max, label) => `<form class="custom" id="${id}">
+  <label>Width<input class="field" id="${id}W" type="number" inputmode="numeric" min="8" max="${max}" value="${w}" required></label>
+  <label>Height<input class="field" id="${id}H" type="number" inputmode="numeric" min="8" max="${max}" value="${h}" required></label>
+  <button>${label}</button></form>`;
+function createCanvas(w, h, isPixel) {
+  setupDoc(w, h, isPixel);
+  paper = '#ffffff'; paperOn = !isPixel; // pixel art starts transparent
+  layers = [makeLayer()]; hasWork = true;
+  closeStart(); selectTool('brush'); fit(); hideHint(); afterEdit();
 }
+function openStart() {
+  if (stroke) return;
+  showLibrary(false); $('#app').dataset.sheet = '';
+  const box = $('#start');
+  box.innerHTML = `<div class="startbox"><h1>PAri<b>Paint</b></h1>
+    <p>${hasWork ? 'Starting a new canvas replaces your current one. Save it as a PNG first if you want to keep it.' : 'Choose a canvas to start.'}</p>
+    ${hasWork ? '<button id="resume"><span>Continue your artwork<br><small></small></span></button>' : ''}
+    <h2>Painting</h2><div class="cards">${SIZES.map(([n, w, h]) => card(n, w, h, false)).join('')}</div>
+    ${customRow('custom', 2000, 2000, 4096, 'Create custom canvas')}
+    <h2>Pixel Studio</h2><p>Hard-edged pixels, a grid, line and shape tools.</p>
+    <div class="cards">${PIXEL_SIZES.map(n => card('Pixel art', n, n, true)).join('')}</div>
+    ${customRow('pix', 48, 48, 512, 'Create pixel canvas')}</div>`;
+  if (hasWork) {
+    const k = Math.min(96 / W, 72 / H), t = makeCanvas(Math.max(1, Math.round(W * k)), Math.max(1, Math.round(H * k))), x = t.getContext('2d');
+    flush(); x.imageSmoothingEnabled = !pixel; x.drawImage(comp, 0, 0, t.width, t.height);
+    $('#resume').prepend(t); $('#resume small').textContent = $('#docInfo').textContent;
+    $('#resume').onclick = closeStart;
+  }
+  box.querySelectorAll('.card').forEach(b => { b.onclick = () => createCanvas(+b.dataset.w, +b.dataset.h, !!b.dataset.pixel); });
+  for (const [id, isPixel] of [['custom', false], ['pix', true]]) $('#' + id).onsubmit = e => {
+    e.preventDefault();
+    const w = Math.round(+$(`#${id}W`).value), h = Math.round(+$(`#${id}H`).value);
+    if (w * h > MAX_AREA) return toast('That canvas is too large. Keep it under 9 million pixels, for example 3000 × 3000.');
+    createCanvas(w, h, isPixel);
+  };
+  $('#app').inert = true; box.hidden = false; box.scrollTop = 0;
+}
+function closeStart() { $('#start').hidden = true; $('#app').inert = false; requestRender(); }
 
 /* ---------- saving files ---------- */
 const toBlob = c => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('encode failed')), 'image/png'));
@@ -1347,10 +1508,21 @@ function showImage(blob) {
   openDialog(`<h2>Your painting</h2><p>Press and hold the picture (or right-click it) to save it.</p><img alt="Your painting"><div class="foot"><button data-close>Close</button></div>`);
   $('#dialog img').src = URL.createObjectURL(blob);
 }
-async function exportPNG() {
+async function exportPNG(scale) {
   if (stroke) return;
   flush();
-  const blob = await toBlob(comp);
+  if (pixel && typeof scale !== 'number') {
+    const scales = [1, 4, 8, 16].filter(k => Math.max(W, H) * k <= 4096);
+    openDialog(`<h2>Save pixel art</h2><p>Larger copies keep every pixel sharp.</p><div class="foot">${scales.map(k => `<button data-scale="${k}">${k}×</button>`).join('')}<button data-close>Cancel</button></div>`);
+    $('#dialog').querySelectorAll('[data-scale]').forEach(b => { b.onclick = () => { closeDialog(); exportPNG(+b.dataset.scale); }; });
+    return;
+  }
+  let out = comp;
+  if (pixel && scale > 1) {
+    out = makeCanvas(W * scale, H * scale);
+    const x = out.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(comp, 0, 0, out.width, out.height);
+  }
+  const blob = await toBlob(out);
   await saveFile(`PAriPaint-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.png`, blob, () => showImage(blob));
 }
 
@@ -1376,7 +1548,7 @@ async function saveNow() {
   clearTimeout(saveTimer); saveTimer = 0;
   const seq = ++saveSeq;
   try {
-    const head = {w:W, h:H, paper, paperOn, active, layerSeq};
+    const head = {w:W, h:H, pixel, paper, paperOn, active, layerSeq};
     head.layers = await Promise.all(layers.map(l => {
       const meta = {name:l.name, visible:l.visible, opacity:l.opacity, blend:l.blend, lock:l.lock};
       return toBlob(l.canvas).then(blob => ({...meta, blob}));
@@ -1396,7 +1568,7 @@ const idbGet = key => new Promise((ok, no) => {
 async function restore() {
   const saved = await idbGet('doc');
   if (!saved) return false;
-  setupDoc(saved.w, saved.h);
+  setupDoc(saved.w, saved.h, !!saved.pixel);
   paper = saved.paper; paperOn = saved.paperOn;
   for (const s of saved.layers) {
     const l = makeLayer(s.name);
@@ -1413,8 +1585,8 @@ async function restore() {
 $('#undo').onclick = undo;
 $('#redo').onclick = redo;
 $('#fit').onclick = fit;
-$('#newDoc').onclick = newDialog;
-$('#export').onclick = exportPNG;
+$('#newDoc').onclick = openStart;
+$('#export').onclick = () => exportPNG();
 function flipView() {
   const c = {x:stageW / 2, y:stageH / 2}, q = toDoc(c);
   view.flip = !view.flip; view.rot = -view.rot; anchor(q, c);
@@ -1433,6 +1605,7 @@ for (const [btn, sheet] of [['#colorBtn', 'color'], ['#layerBtn', 'layers']])
 
 addEventListener('keydown', e => {
   if (!$('#modal').hidden) { if (e.key === 'Escape') closeDialog(); return; }
+  if (!$('#start').hidden) { if (e.key === 'Escape' && hasWork) closeStart(); return; }
   if (e.key === 'Escape') { showLibrary(false); return; }
   if (e.target.matches('input[type=text],input:not([type]),[contenteditable="true"],select')) return;
   const k = e.key.toLowerCase();
@@ -1478,6 +1651,8 @@ async function start() {
   fit(); markAll(); renderLayers();
   if (restored) hideHint();
   $('#undo').disabled = $('#redo').disabled = true;
+  hasWork = restored;
+  openStart();
   status(db && !docSaveOff ? (restored ? 'Restored your painting' : 'Autosave on') : 'Not autosaving');
 }
 start();

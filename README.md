@@ -10,6 +10,8 @@ Open `index.html` in a browser, or serve the folder to reach it from a phone or 
 
 ## What it does
 
+- **Start menu:** continue your artwork, or pick a preset or custom canvas size
+- **Pixel Studio:** 8 to 512 px canvases with a hard-edged pencil, pixel-perfect lines, line, rectangle and ellipse tools, grid, exact fill, and sharp PNG export at up to 16×
 - **Brush library:** ink pen, pencil, marker, calligraphy, airbrush, chalk, splatter, hard round
 - **Your own brushes:** create and edit them with a test pad, including tips made from a picture; export and import as `.paribrush.json`
 - **Eraser and smudge:** the eraser can use any brush from the library
