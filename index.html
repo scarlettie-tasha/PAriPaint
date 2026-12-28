@@ -24,6 +24,19 @@
   --stage:#141518; --panel:#222328; --field:#18191d; --line:#35373e;
   --ink:#ececf0; --muted:#9b9ea8; --accent:#8194ff; --on-accent:#0e1130; color-scheme:dark;
 }
+:root[data-look="sakura"]{--stage:#f3d3dd;--panel:#fff3f6;--field:#ffffff;--line:#eccbd5;--ink:#3d1f2a;--muted:#855866;--accent:#c2336b;--on-accent:#ffffff;color-scheme:light}
+:root[data-look="lavender"]{--stage:#d9d0ee;--panel:#f6f3fd;--field:#ffffff;--line:#d5ccea;--ink:#271f42;--muted:#665d85;--accent:#6a48c8;--on-accent:#ffffff;color-scheme:light}
+:root[data-look="mint"]{--stage:#c9e5d8;--panel:#f0faf5;--field:#ffffff;--line:#c5ded2;--ink:#17332a;--muted:#4f6d62;--accent:#0f7a5c;--on-accent:#ffffff;color-scheme:light}
+:root[data-look="ocean"]{--stage:#0b1a26;--panel:#132a3a;--field:#0e202e;--line:#264558;--ink:#e3f2fa;--muted:#93b3c5;--accent:#4cc3e8;--on-accent:#04212e;color-scheme:dark}
+:root[data-look="forest"]{--stage:#111c13;--panel:#1c2b1e;--field:#152117;--line:#34493a;--ink:#e8f2e6;--muted:#9db59f;--accent:#8bd17c;--on-accent:#0f2410;color-scheme:dark}
+:root[data-look="sunset"]{--stage:#24121f;--panel:#361c2e;--field:#2a1523;--line:#563248;--ink:#fbeaf0;--muted:#c79fb3;--accent:#ff9563;--on-accent:#35130a;color-scheme:dark}
+/* your own picture: panels turn see-through so it shows */
+:root[data-look="custom"]{--panel:rgba(247,247,248,.84);--stage:transparent}
+:root[data-look="custom"][data-theme="dark"]{--panel:rgba(28,29,33,.82)}
+:root[data-look="custom"] :is(.top,.opts,.tools){background:var(--panel);backdrop-filter:blur(14px)}
+:root[data-look="custom"] body,:root[data-look="custom"] #start{background:var(--wall) center/cover}
+:root[data-look="custom"] .startbox{background:var(--panel);border-radius:16px;padding:20px}
+:root[data-look="custom"] .library,:root[data-look="custom"] .dialog,:root[data-look="custom"] .side{backdrop-filter:blur(14px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--panel);color:var(--ink);font:13px/1.35 var(--font);
@@ -360,7 +373,7 @@ const findBrush = id => allBrushes().find(b => b.id === id);
 
 const S = {tool:'brush', brush:'ink', eraserBrush:'hard', color:'#23306b', smooth:35, pressure:true, finger:true, tolerance:32,
   sampleAll:true, mirror:false, recent:[], use:{}, perfect:true, filled:false, grid:true,
-  theme:'system', lefty:false, outline:true, tapUndo:true, rotate:true, curve:1, mochi:true, undoSteps:60};
+  theme:'system', lefty:false, outline:true, tapUndo:true, rotate:true, curve:1, mochi:true, undoSteps:60, customTone:'light'};
 try { Object.assign(S, JSON.parse(localStorage.getItem('paripaint.settings')) || {}); } catch {}
 // settings saved before the brush library had one tool per brush
 const OLD_BRUSH_TOOLS = ['ink', 'pencil', 'marker', 'nib', 'air'];
@@ -1270,7 +1283,7 @@ function openEditor(source, isNew) {
 // previews are drawn in the text colour, so redraw them when the theme changes
 const retheme = () => { showOptions(); renderBrushes(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
-new MutationObserver(retheme).observe(document.documentElement, {attributeFilter:['data-theme']});
+new MutationObserver(retheme).observe(document.documentElement, {attributeFilter:['data-theme', 'data-look']});
 
 /* ---------- brush files ---------- */
 const brushFileText = list => JSON.stringify({app:'PAriPaint', type:'brushes', version:1, brushes:list.map(({id, builtIn, ...b}) => b)}, null, 1);
@@ -1551,9 +1564,12 @@ function takeBreak() {
 $('#exit').onclick = () => { if (stroke) return; if (S.mochi) catDialog(); else takeBreak(); };
 
 /* ---------- settings ---------- */
+const LOOK_TONES = {sakura:'light', lavender:'light', mint:'light', ocean:'dark', forest:'dark', sunset:'dark'};
 const hostTheme = document.documentElement.getAttribute('data-theme');
 function applySettings() {
-  const root = document.documentElement, want = S.theme === 'system' ? hostTheme : S.theme;
+  const root = document.documentElement;
+  const want = S.theme === 'system' ? hostTheme : S.theme === 'custom' ? S.customTone : LOOK_TONES[S.theme] || S.theme;
+  if (LOOK_TONES[S.theme] || S.theme === 'custom') root.setAttribute('data-look', S.theme); else root.removeAttribute('data-look');
   if (root.getAttribute('data-theme') !== want) want ? root.setAttribute('data-theme', want) : root.removeAttribute('data-theme');
   $('#app').classList.toggle('lefty', S.lefty);
   if (!S.outline) $('#cursor').hidden = true;
@@ -1563,10 +1579,30 @@ const CHECKS = {
   Interface:[['lefty', 'Left-handed layout (wide screens)'], ['outline', 'Show brush outline'], ['mochi', 'Mochi cheers you up on Exit']]
 };
 const PICKS = {
-  theme:['Theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']]],
+  theme:['Theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark'], ['sakura', 'Sakura'], ['lavender', 'Lavender'], ['mint', 'Mint'], ['ocean', 'Ocean'], ['forest', 'Forest'], ['sunset', 'Sunset'], ['custom', 'Custom picture']]],
+  customTone:['Picture panels', [['light', 'Light'], ['dark', 'Dark']]],
   curve:['Pressure feel', [[.6, 'Soft'], [1, 'Normal'], [1.7, 'Firm']]],
   undoSteps:['Undo steps', [[20, '20'], [60, '60'], [100, '100']]]
 };
+let hasWall = false;
+function showWallpaper(url) {
+  if (typeof url !== 'string' || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(url)) return;
+  hasWall = true;
+  document.documentElement.style.setProperty('--wall', `url("${url}")`);
+}
+async function chooseWallpaper(file) {
+  if (file.size > 30e6) throw new Error('too large');
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1920 / Math.max(bmp.width, bmp.height));
+  const c = makeCanvas(Math.max(1, Math.round(bmp.width * k)), Math.max(1, Math.round(bmp.height * k)));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', .85);
+  showWallpaper(url);
+  try {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(url, 'wallpaper');
+    tx.onerror = tx.onabort = () => toast('The picture will last only until you close the app.');
+  } catch { toast('The picture will last only until you close the app.'); }
+}
 function openSettings() {
   if (stroke) return;
   showLibrary(false); $('#app').dataset.sheet = '';
@@ -1574,20 +1610,35 @@ function openSettings() {
   const checks = group => CHECKS[group].map(([key, name]) => `<label><input type="checkbox" id="set-${key}"> ${name}</label>`).join('');
   openDialog(`<h2>Settings</h2>
     <fieldset><legend>Pen and touch</legend>${checks('Pen and touch')}${pick('curve')}</fieldset>
-    <fieldset><legend>Interface</legend>${pick('theme')}${checks('Interface')}</fieldset>
+    <fieldset><legend>Theme</legend>${pick('theme')}
+      <div><button class="textbtn" id="wallPick">Choose your picture</button><input type="file" id="wallFile" accept="image/*" hidden></div>${pick('customTone')}</fieldset>
+    <fieldset><legend>Interface</legend>${checks('Interface')}</fieldset>
     <fieldset><legend>History and storage</legend>${pick('undoSteps')}<p id="storageNote"></p></fieldset>
     <fieldset><legend>Keyboard</legend><p>B brush, E eraser, S smudge, G fill, I eyedropper, H move. L R O shapes in Pixel Studio. [ ] size, 0 fit, F flip, Ctrl+Z undo, Ctrl+Shift+Z redo, Ctrl+S save.</p></fieldset>
     <div class="foot"><button id="resetSettings">Reset settings</button><button class="primary" data-close>Done</button></div>`, 'editor');
   for (const key of Object.keys(PICKS)) {
     const el = $('#set-' + key);
     el.value = S[key];
-    el.onchange = () => { S[key] = key === 'theme' ? el.value : +el.value; persist(); applySettings(); };
+    el.onchange = () => {
+      S[key] = key === 'theme' || key === 'customTone' ? el.value : +el.value; persist(); applySettings();
+      if (key === 'theme' && el.value === 'custom' && !hasWall) $('#wallFile').click();
+    };
   }
   for (const [key] of Object.values(CHECKS).flat()) {
     const el = $('#set-' + key);
     el.checked = S[key];
     el.onchange = () => { S[key] = el.checked; persist(); applySettings(); };
   }
+  $('#wallPick').onclick = () => $('#wallFile').click();
+  $('#wallFile').onchange = async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      await chooseWallpaper(file);
+      S.theme = 'custom'; persist(); applySettings(); $('#set-theme').value = 'custom';
+    } catch { toast('That picture could not be opened. Try a JPG or PNG.'); }
+  };
   $('#storageNote').textContent = db && !docSaveOff ? 'Your artwork and brushes are saved in this browser only.' : 'This browser is not autosaving. Save a PNG and export your brushes.';
   $('#resetSettings').onclick = () => {
     Object.assign(S, {theme:'system', lefty:false, outline:true, tapUndo:true, rotate:true, curve:1, mochi:true, undoSteps:60, pressure:true, finger:true});
@@ -1745,6 +1796,7 @@ async function start() {
   let restored = false;
   try { db = await openDB(); } catch {}
   if (db) {
+    try { showWallpaper(await idbGet('wallpaper')); } catch {}
     try { await loadBrushes(); } catch { brushSaveOff = true; } // never overwrite what could not be read
     try { restored = await restore(); } catch { docSaveOff = true; }
   }
