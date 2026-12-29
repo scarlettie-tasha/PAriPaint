@@ -817,7 +817,7 @@ function startStroke(pt, tool = S.tool) {
   const layer = layers[active], set = current(tool);
   if (!layer.visible) { toast('This layer is hidden. Show it to paint on it.'); return false; }
   stroke = {tool, erase:tool === 'eraser', layer, color:S.color, size:set.size, opacity:set.opacity, strength:set.opacity,
-    buffered:tool !== 'smudge', mirror:S.mirror, box:null, last:pt, raw:pt, smear:pt, grain:0, painter:null};
+    buffered:tool !== 'smudge', mirror:S.mirror, box:null, last:pt, mid:pt, raw:pt, smear:pt, grain:0, painter:null};
   if (tool === 'smudge') { bctx.clearRect(0, 0, W, H); bctx.drawImage(layer.canvas, 0, 0); return true; }
   if (pixel) {
     const from = pixelAt(pt, set.size);
@@ -832,18 +832,37 @@ function startStroke(pt, tool = S.tool) {
   stroke.painter.start(pt);
   return true;
 }
+// pointer positions arrive far apart on quick strokes, so join them with curves, not straight lines:
+// each curve runs between the midpoints of two steps and bends towards the point they share
+const midpoint = (a, b) => ({x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, p:(a.p + b.p) / 2});
+function curveTo(a, control, b, piece, draw) {
+  const length = Math.hypot(control.x - a.x, control.y - a.y) + Math.hypot(b.x - control.x, b.y - control.y);
+  const n = clamp(Math.ceil(length / piece), 1, 200);
+  let prev = a;
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    const next = {x:u * u * a.x + 2 * u * t * control.x + t * t * b.x, y:u * u * a.y + 2 * u * t * control.y + t * t * b.y,
+      p:u * u * a.p + 2 * u * t * control.p + t * t * b.p};
+    draw(prev, next);
+    prev = next;
+  }
+}
+// curve pieces about 2 screen pixels long look smooth at any zoom
+const pieceLength = () => clamp(2 / view.scale, .75, 8);
 function moveStroke(pt) {
   if (!stroke) return;
   if (stroke.pix) { stroke.raw = pt; return pixelMove(pt); }
   const k = 1 - S.smooth / 100 * .9, a = stroke.last;
   const b = {x:a.x + (pt.x - a.x) * k, y:a.y + (pt.y - a.y) * k, p:a.p + (pt.p - a.p) * .5};
   stroke.raw = pt;
-  segment(a, b);
+  const mid = midpoint(a, b);
+  curveTo(stroke.mid, a, mid, pieceLength(), segment);
+  stroke.mid = mid;
   stroke.last = b;
 }
 function endStroke(end) {
   if (!stroke) return;
-  if (stroke.pix) pixelMove(end); else segment(stroke.last, {x:end.x, y:end.y, p:stroke.last.p});
+  if (stroke.pix) pixelMove(end); else curveTo(stroke.mid, stroke.last, {x:end.x, y:end.y, p:stroke.last.p}, pieceLength(), segment);
   const s = stroke, r = s.box && intRect(s.box);
   if (r) {
     let before;
@@ -1303,7 +1322,7 @@ function openEditor(source, isNew) {
     `<div class="foot"><button data-close>Cancel</button><button class="primary" id="brushSave">Save brush</button></div>`, 'editor');
 
   const pad = $('#pad'), px = pad.getContext('2d'), marks = makeCanvas(768, 240), mx = marks.getContext('2d');
-  let painter = null, last = null, queued = 0;
+  let painter = null, last = null, mid = null, queued = 0;
   const sample = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; painter = null; if (pad.isConnected) drawSample(pad, draft); }); };
   const padPoint = e => { const r = pad.getBoundingClientRect(); return {x:(e.clientX - r.left) * pad.width / r.width, y:(e.clientY - r.top) * pad.height / r.height, p:pressureOf(e)}; };
   const paintPad = () => {
@@ -1318,11 +1337,12 @@ function openEditor(source, isNew) {
     mx.clearRect(0, 0, 768, 240);
     const color = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#000000';
     painter = makePainter(mx, draft, {color, size:Math.min(draft.size, 120), pressure:true});
-    last = padPoint(e); painter.start(last); paintPad();
+    last = mid = padPoint(e); painter.start(last); paintPad();
   };
   pad.onpointermove = e => {
     if (!painter || !pad.hasPointerCapture(e.pointerId)) return;
-    const next = padPoint(e); painter.move(last, next); last = next; paintPad();
+    const next = padPoint(e), half = midpoint(last, next);
+    curveTo(mid, last, half, 3, (a, b) => painter.move(a, b)); mid = half; last = next; paintPad();
   };
 
   const show = () => {
