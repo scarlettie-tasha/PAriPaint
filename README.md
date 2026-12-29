@@ -10,6 +10,11 @@ Open `index.html` in a browser, or serve the folder to reach it from a phone or 
 
 ## What it does
 
+- **Symmetry and mandalas:** mirror left and right, top and bottom or four ways, or draw mandalas of 6, 8 or 12
+- **Hold to snap:** draw a line, circle, oval or rectangle and hold still to tidy it
+- **Time-lapse:** replay your painting and save it as a video
+- **Color helpers:** opposite, neighbour, triad and shade suggestions, plus your own saved colors
+- **Make it yours:** accent color, and a cat you can name and recolor who suggests things to draw
 - **Text and effects:** text on its own layer; blur, color adjustments, pixelate, grain and more
 - **Reference window:** a floating picture you can move, resize, fade, flip, sample colors from or add to the canvas
 - **Toolbar:** folds into one button; a preview shows the brush size while you change it
@@ -25,7 +30,7 @@ Open `index.html` in a browser, or serve the folder to reach it from a phone or 
 - **Fill and eyedropper:** adjustable tolerance, can read line art from other layers
 - **Stylus:** pressure sensitivity, the pen's eraser end, fingers switch to moving the canvas once a pen is seen
 - **Layers:** up to 12, with opacity, blend modes, transparency lock, duplicate, reorder, merge and paper color
-- **Canvas:** pinch to zoom and rotate, flip view, mirror drawing, stroke smoothing
+- **Canvas:** pinch to zoom and rotate, flip view, stroke smoothing
 - **Saving:** autosaves in the browser, exports PNG
 
 ## Controls

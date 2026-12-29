@@ -125,6 +125,16 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 #hex{width:100%;font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text}
 .swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}
 .swatches button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line)}
+.harmony{display:flex;gap:8px;margin-top:10px;align-items:center}
+.harmony select{width:auto}
+#harmonyList{display:flex;gap:4px;flex:1}
+#harmonyList button{flex:1;height:26px;border-radius:6px;border:1px solid var(--line);min-width:0}
+.mine{display:flex;gap:6px;margin-top:10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices button{padding:10px 8px;border:1px solid var(--line);border-radius:8px}
+.choices button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#lapse{display:block;max-width:100%;max-height:50vh;margin:0 auto;border:1px solid var(--line)}
+.idea{margin:14px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
 
 #layerList{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 .layer{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--field);cursor:pointer}
@@ -201,10 +211,10 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 .dialog.catbox{text-align:center;width:320px}
 .catbox .foot{justify-content:center}
 .cat{width:150px;height:135px;display:block;margin:0 auto 8px}
-.cat .fur{fill:#f4a259}.cat .light{fill:#fff1de}.cat .pink{fill:#f28b9b}
+.cat{--fur:#f4a259}.cat .fur{fill:var(--fur)}.cat .light{fill:#fff1de}.cat .pink{fill:#f28b9b}
 .cat .dark{fill:none;stroke:#4a2c1d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.cat .eye{fill:#4a2c1d;transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
-.cat .tail{fill:none;stroke:#f4a259;stroke-width:13;stroke-linecap:round;transform-origin:120px 120px;animation:wag 1.8s ease-in-out infinite alternate}
+.cat .eye{fill:var(--eye,#4a2c1d);transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.cat .tail{fill:none;stroke:var(--fur);stroke-width:13;stroke-linecap:round;transform-origin:120px 120px;animation:wag 1.8s ease-in-out infinite alternate}
 @keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes wag{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
 
@@ -254,6 +264,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
   <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
   <symbol id="i-fx" viewBox="0 0 24 24"><path d="M5 19L15 9M13 7l4 4M19 3v4M17 5h4M6 4v4M4 6h4M19 15v4M17 17h4"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 5 5 2-2 4 4"/><circle cx="15.5" cy="9.5" r="1.4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 15l9-10 7 6-8 9H8l-4-5zM9 10l7 6M12 20h8"/></symbol>
   <symbol id="i-smudge" viewBox="0 0 24 24"><path d="M10 13V5a2 2 0 014 0v6l4 1.5a2.5 2.5 0 011.5 3L18 21h-7l-5-6 1.5-1.5L10 15"/></symbol>
@@ -287,7 +298,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     <button class="btn" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg class="i"><use href="#i-undo"/></svg></button>
     <button class="btn" id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg class="i"><use href="#i-redo"/></svg></button>
     <span class="sep"></span>
-    <button class="btn" id="mirror" aria-pressed="false" aria-label="Mirror drawing" title="Mirror drawing"><svg class="i"><use href="#i-mirror"/></svg></button>
+    <button class="btn" id="mirror" aria-pressed="false" aria-label="Symmetry" title="Symmetry"><svg class="i"><use href="#i-mirror"/></svg></button>
     <button class="btn" id="flip" aria-pressed="false" aria-label="Flip view" title="Flip view (F)"><svg class="i"><use href="#i-flip"/></svg></button>
     <button class="btn" id="fit" aria-label="Fit canvas to screen" title="Fit to screen (0)"><svg class="i"><use href="#i-fit"/></svg></button>
     <span class="sep"></span>
@@ -349,7 +360,12 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
       <div id="sv"><div id="svDot"></div></div>
       <input type="range" id="hue" min="0" max="359" aria-label="Hue">
       <div class="hexrow"><span class="chip" id="chip"></span><input class="field" id="hex" maxlength="7" spellcheck="false" aria-label="Hex color"></div>
+      <div class="harmony"><select class="field" id="harmony" aria-label="Color harmony">
+        <option value="complement">Opposite</option><option value="analogous">Neighbours</option><option value="triad">Triad</option><option value="shades">Shades</option>
+      </select><div id="harmonyList"></div></div>
       <div class="swatches" id="swatches"></div>
+      <div class="mine"><button class="textbtn" id="saveColor">Save color</button><button class="textbtn" id="clearColors">Clear saved</button></div>
+      <div class="swatches" id="myColors"></div>
     </section>
     <section class="sec" id="layerSec">
       <h2>Layers</h2>
@@ -424,7 +440,7 @@ const allBrushes = () => [...BUILT_IN, ...myBrushes];
 const findBrush = id => allBrushes().find(b => b.id === id);
 
 const S = {tool:'brush', brush:'ink', eraserBrush:'hard', color:'#23306b', smooth:35, pressure:true, finger:true, tolerance:32,
-  sampleAll:true, mirror:false, recent:[], use:{}, perfect:true, filled:false, grid:true,
+  sampleAll:true, recent:[], saved:[], harmony:'complement', quickShape:true, catName:'Mochi', catFur:'orange', accent:'', use:{}, perfect:true, filled:false, grid:true,
   theme:'system', lefty:false, outline:true, tapUndo:true, rotate:true, curve:1, mochi:true, undoSteps:60, customTone:'light'};
 try { Object.assign(S, JSON.parse(localStorage.getItem('paripaint.settings')) || {}); } catch {}
 // settings saved before the brush library had one tool per brush
@@ -438,7 +454,9 @@ if (S.tools) {
 }
 if (OLD_BRUSH_TOOLS.includes(S.tool)) { S.brush = S.tool; S.tool = 'brush'; }
 if (!TOOLS[S.tool]) S.tool = 'brush';
-S.mirror = false;
+delete S.mirror;
+if (!Array.isArray(S.saved)) S.saved = [];
+let symmetry = 'off';
 const persist = () => { try { localStorage.setItem('paripaint.settings', JSON.stringify(S)); } catch {} };
 
 const paints = tool => tool === 'brush' || tool === 'eraser';
@@ -476,6 +494,7 @@ function setupDoc(w, h, isPixel = false) {
   tctx = tmpC.getContext('2d'); bctx = backC.getContext('2d');
   $('#docInfo').textContent = W + ' × ' + H + (pixel ? ' pixels' : '');
   $('#flip').setAttribute('aria-pressed', false);
+  setSymmetry('off'); frames = [];
 }
 
 /* ---------- brush tips and paper grain ---------- */
@@ -602,10 +621,26 @@ function drawView() {
     for (let y = 0; y <= H; y++) { vctx.moveTo(0, y); vctx.lineTo(W, y); }
     vctx.stroke();
   }
-  if (S.mirror) {
-    vctx.strokeStyle = '#3350d4'; vctx.lineWidth = 1.5 / view.scale; vctx.setLineDash([8 / view.scale, 6 / view.scale]);
-    vctx.beginPath(); vctx.moveTo(W / 2, 0); vctx.lineTo(W / 2, H); vctx.stroke(); vctx.setLineDash([]);
+  if (symmetry !== 'off') drawGuides();
+}
+
+function drawGuides() {
+  const cx = W / 2, cy = H / 2;
+  vctx.save();
+  vctx.beginPath(); vctx.rect(0, 0, W, H); vctx.clip();
+  vctx.strokeStyle = '#3350d4'; vctx.lineWidth = 1.5 / view.scale; vctx.setLineDash([8 / view.scale, 6 / view.scale]);
+  vctx.beginPath();
+  if (symmetry === 'h' || symmetry === 'quad') { vctx.moveTo(cx, 0); vctx.lineTo(cx, H); }
+  if (symmetry === 'v' || symmetry === 'quad') { vctx.moveTo(0, cy); vctx.lineTo(W, cy); }
+  if (symmetry[0] === 'm') {
+    const n = +symmetry.slice(1), r = Math.hypot(W, H) / 2;
+    for (let k = 0; k < n; k++) {
+      const t = Math.PI / 2 + k / n * Math.PI * 2;
+      vctx.moveTo(cx, cy); vctx.lineTo(cx + Math.cos(t) * r, cy + Math.sin(t) * r);
+    }
   }
+  vctx.stroke();
+  vctx.restore();
 }
 
 /* ---------- view transform ---------- */
@@ -633,9 +668,43 @@ new ResizeObserver(() => {
   if (ready) drawView();
 }).observe(stage);
 
+/* ---------- symmetry ---------- */
+const SYMMETRY = [['off', 'Off'], ['h', 'Left and right'], ['v', 'Top and bottom'], ['quad', 'Four ways'],
+  ['m6', 'Mandala of 6'], ['m8', 'Mandala of 8'], ['m12', 'Mandala of 12']];
+// the extra copies a stroke gets, as canvas transforms [a, b, c, d, e, f]
+function symmetryCopies(mode = symmetry) {
+  const h = [-1, 0, 0, 1, W, 0], v = [1, 0, 0, -1, 0, H];
+  if (mode === 'h') return [h];
+  if (mode === 'v') return [v];
+  if (mode === 'quad') return [h, v, [-1, 0, 0, -1, W, H]];
+  if (mode[0] !== 'm') return [];
+  // a mandala turns the stroke around the middle and reflects every turn
+  const turns = +mode.slice(1) / 2, cx = W / 2, cy = H / 2, list = [];
+  for (let k = 0; k < turns; k++) for (const flip of [1, -1]) {
+    if (!k && flip === 1) continue;
+    const t = k / turns * Math.PI * 2, a = Math.cos(t) * flip, b = Math.sin(t) * flip, c = -Math.sin(t), d = Math.cos(t);
+    list.push([a, b, c, d, cx - a * cx - c * cy, cy - b * cx - d * cy]);
+  }
+  return list;
+}
+const moved = (m, p) => ({...p, x:m[0] * p.x + m[2] * p.y + m[4], y:m[1] * p.x + m[3] * p.y + m[5]});
+function setSymmetry(mode) {
+  symmetry = mode;
+  $('#mirror').setAttribute('aria-pressed', mode !== 'off');
+  requestRender();
+}
+function symmetryDialog() {
+  if (stroke) return;
+  showLibrary(false); $('#app').dataset.sheet = '';
+  const list = SYMMETRY.filter(([id]) => !pixel || id[0] !== 'm');
+  openDialog(`<h2>Symmetry</h2><p>Draw once and it repeats.</p><div class="choices">${list.map(([id, name]) =>
+    `<button data-sym="${id}" aria-pressed="${id === symmetry}">${name}</button>`).join('')}</div><div class="foot"><button data-close>Close</button></div>`);
+  $('#dialog').querySelectorAll('[data-sym]').forEach(b => { b.onclick = () => { closeDialog(); setSymmetry(b.dataset.sym); }; });
+}
+
 /* ---------- brush engine ---------- */
 // Draws one brush into any context: the live stroke, a library preview or the editor's test pad.
-function makePainter(ctx, brush, o) { // o: color, size, pressure, mirrorW, mark(x, y, reach)
+function makePainter(ctx, brush, o) { // o: color, size, pressure, copies, mark(x, y, reach)
   const image = brush.tip === 'image' && tipImages.has(brush.image);
   const hardRound = !image && brush.hardness >= .99;
   // a plain solid brush is drawn as joined shapes, which gives cleaner edges than repeated dabs
@@ -646,7 +715,7 @@ function makePainter(ctx, brush, o) { // o: color, size, pressure, mirrorW, mark
   let rest = 0, heading = 0;
   function both(fn) {
     fn();
-    if (o.mirrorW) { ctx.save(); ctx.transform(-1, 0, 0, 1, o.mirrorW, 0); fn(); ctx.restore(); }
+    for (const m of o.copies || []) { ctx.save(); ctx.transform(...m); fn(); ctx.restore(); }
   }
   const mark = (x, y, r) => o.mark?.(x, y, r);
   function dab(pt) {
@@ -731,13 +800,15 @@ function pixelShape(tool, a, b, filled, plot) {
     if (inside(x, y) && (filled || !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1))) plot(x, y);
 }
 const pixelAt = (p, size) => ({x:Math.floor(p.x - (size - 1) / 2), y:Math.floor(p.y - (size - 1) / 2)});
+// where an n-wide pixel block lands under symmetry (Pixel Studio has mirrors only)
+const pixelCopies = (x, y, n) => [[x, y], ...stroke.copies.map(m => [m[0] < 0 ? W - x - n : x, m[3] < 0 ? H - y - n : y])];
 function plotPixel(x, y) {
   const n = stroke.size;
   sctx.fillStyle = stroke.erase ? '#000000' : stroke.color;
-  sctx.fillRect(x, y, n, n);
-  if (stroke.mirror) sctx.fillRect(W - x - n, y, n, n);
-  const add = cx => { stroke.box = union(stroke.box, {x0:cx, y0:y, x1:cx + n, y1:y + n}); };
-  add(x); if (stroke.mirror) add(W - x - n);
+  for (const [px, py] of pixelCopies(x, y, n)) {
+    sctx.fillRect(px, py, n, n);
+    stroke.box = union(stroke.box, {x0:px, y0:py, x1:px + n, y1:py + n});
+  }
   dirty = union(dirty, stroke.box);
   requestRender();
 }
@@ -757,8 +828,7 @@ function pixelMove(pt) {
     if (S.perfect && stroke.size === 1 && prev && Math.abs(prev.x - x) === 1 && Math.abs(prev.y - y) === 1) {
       path.pop();
       if (!path.some(o => o.x === last.x && o.y === last.y)) {
-        sctx.clearRect(last.x, last.y, 1, 1);
-        if (stroke.mirror) sctx.clearRect(W - 1 - last.x, last.y, 1, 1);
+        for (const [px, py] of pixelCopies(last.x, last.y, 1)) sctx.clearRect(px, py, 1, 1);
       }
     }
     path.push({x, y});
@@ -767,11 +837,12 @@ function pixelMove(pt) {
 }
 
 function grow(x, y, r) {
-  const add = cx => {
-    const box = {x0:cx - r - 2, y0:y - r - 2, x1:cx + r + 2, y1:y + r + 2};
+  const add = (cx, cy) => {
+    const box = {x0:cx - r - 2, y0:cy - r - 2, x1:cx + r + 2, y1:cy + r + 2};
     stroke.box = union(stroke.box, box); dirty = union(dirty, box);
   };
-  add(x); if (stroke.mirror) add(W - x);
+  add(x, y);
+  for (const m of stroke.copies) { const q = moved(m, {x, y}); add(q.x, q.y); }
   requestRender();
 }
 
@@ -807,7 +878,7 @@ function segment(a, b) {
   while (d >= step) {
     const to = {x:from.x + (b.x - from.x) * step / d, y:from.y + (b.y - from.y) * step / d};
     smearDab(from, to, size);
-    if (stroke.mirror) smearDab({x:W - from.x, y:from.y}, {x:W - to.x, y:to.y}, size);
+    for (const m of stroke.copies) smearDab(moved(m, from), moved(m, to), size);
     grow(from.x, from.y, size / 2); grow(to.x, to.y, size / 2);
     from = to; d = Math.hypot(b.x - from.x, b.y - from.y);
   }
@@ -817,7 +888,7 @@ function startStroke(pt, tool = S.tool) {
   const layer = layers[active], set = current(tool);
   if (!layer.visible) { toast('This layer is hidden. Show it to paint on it.'); return false; }
   stroke = {tool, erase:tool === 'eraser', layer, color:S.color, size:set.size, opacity:set.opacity, strength:set.opacity,
-    buffered:tool !== 'smudge', mirror:S.mirror, box:null, last:pt, mid:pt, raw:pt, smear:pt, grain:0, painter:null};
+    buffered:tool !== 'smudge', copies:symmetryCopies(), box:null, last:pt, mid:pt, raw:pt, smear:pt, grain:0, painter:null};
   if (tool === 'smudge') { bctx.clearRect(0, 0, W, H); bctx.drawImage(layer.canvas, 0, 0); return true; }
   if (pixel) {
     const from = pixelAt(pt, set.size);
@@ -827,8 +898,10 @@ function startStroke(pt, tool = S.tool) {
   }
   const brush = activeBrush(tool);
   stroke.grain = brush.grain;
-  stroke.painter = makePainter(sctx, brush, {color:stroke.erase ? '#000000' : S.color, size:set.size, pressure:S.pressure,
-    mirrorW:S.mirror ? W : 0, mark:grow});
+  stroke.brush = brush;
+  stroke.paint = {color:stroke.erase ? '#000000' : S.color, size:set.size, pressure:S.pressure, copies:stroke.copies, mark:grow};
+  stroke.painter = makePainter(sctx, brush, stroke.paint);
+  stroke.trail = [pt];
   stroke.painter.start(pt);
   return true;
 }
@@ -849,8 +922,74 @@ function curveTo(a, control, b, piece, draw) {
 }
 // curve pieces about 2 screen pixels long look smooth at any zoom
 const pieceLength = () => clamp(2 / view.scale, .75, 8);
+/* ---------- hold to snap a shape ---------- */
+// what a hand-drawn path was probably meant to be, or null to leave it alone
+function guessShape(path) {
+  const first = path[0], last = path[path.length - 1];
+  let length = 0, x0 = first.x, x1 = first.x, y0 = first.y, y1 = first.y;
+  path.forEach((q, i) => {
+    if (i) length += Math.hypot(q.x - path[i - 1].x, q.y - path[i - 1].y);
+    x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+  });
+  const chord = Math.hypot(last.x - first.x, last.y - first.y);
+  if (chord > length * .2) {
+    const off = Math.max(...path.map(q => Math.abs((last.x - first.x) * (first.y - q.y) - (first.x - q.x) * (last.y - first.y)) / chord));
+    if (off > chord * .08) return null;
+    let end = last;
+    const angle = Math.atan2(last.y - first.y, last.x - first.x), step = Math.PI / 4, near = Math.round(angle / step) * step;
+    if (Math.abs(angle - near) < .07) end = {x:first.x + Math.cos(near) * chord, y:first.y + Math.sin(near) * chord};
+    return {name:'Line', points:[first, end]};
+  }
+  let rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+  const cx = x0 + rx, cy = y0 + ry, small = Math.min(rx, ry);
+  if (small < length * .03) return null;
+  // average distance from each shape, over evenly spaced samples so slow corners don't count extra
+  const samples = [];
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i], n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / length * 100));
+    for (let j = 0; j < n; j++) samples.push({x:a.x + (b.x - a.x) * j / n, y:a.y + (b.y - a.y) * j / n});
+  }
+  const mean = fn => samples.reduce((sum, q) => sum + fn(q), 0) / samples.length;
+  const oval = mean(q => Math.abs(Math.hypot((q.x - cx) / rx, (q.y - cy) / ry) - 1));
+  const box = mean(q => Math.max(0, Math.min(q.x - x0, x1 - q.x, q.y - y0, y1 - q.y)) / small);
+  if (Math.min(oval, box) > .13) return null;
+  const even = Math.abs(rx - ry) < Math.max(rx, ry) * .12;
+  if (even) rx = ry = (rx + ry) / 2;
+  if (box < oval) {
+    const c = [[cx - rx, cy - ry], [cx + rx, cy - ry], [cx + rx, cy + ry], [cx - rx, cy + ry]].map(([x, y]) => ({x, y}));
+    return {name:even ? 'Square' : 'Rectangle', points:[...c, c[0]]};
+  }
+  return {name:even ? 'Circle' : 'Oval',
+    points:Array.from({length:97}, (_, i) => ({x:cx + Math.cos(i / 96 * Math.PI * 2) * rx, y:cy + Math.sin(i / 96 * Math.PI * 2) * ry}))};
+}
+function watchHold(pt) {
+  if (!S.quickShape || !stroke.painter || stroke.snapped) return;
+  stroke.trail.push(pt);
+  if (stroke.hold && Math.hypot(pt.x - stroke.still.x, pt.y - stroke.still.y) < 8 / view.scale) return;
+  stroke.still = pt;
+  clearTimeout(stroke.hold);
+  stroke.hold = setTimeout(snapShape, 650);
+}
+function snapShape() {
+  if (!stroke || stroke.snapped) return;
+  const trail = stroke.trail;
+  let length = 0;
+  for (let i = 1; i < trail.length; i++) length += Math.hypot(trail[i].x - trail[i - 1].x, trail[i].y - trail[i - 1].y);
+  if (length * view.scale < 40) return;
+  const shape = guessShape(trail);
+  if (!shape) return;
+  if (stroke.box) { const r = intRect(stroke.box); if (r) sctx.clearRect(r.x, r.y, r.w, r.h); dirty = union(dirty, stroke.box); stroke.box = null; }
+  const p = trail.reduce((sum, q) => sum + q.p, 0) / trail.length, points = shape.points.map(q => ({x:q.x, y:q.y, p}));
+  stroke.painter = makePainter(sctx, stroke.brush, stroke.paint);
+  stroke.painter.start(points[0]);
+  for (let i = 1; i < points.length; i++) stroke.painter.move(points[i - 1], points[i]);
+  stroke.snapped = true;
+  requestRender();
+  toast(shape.name + ' snapped. Lift to keep it.');
+}
+
 function moveStroke(pt) {
-  if (!stroke) return;
+  if (!stroke || stroke.snapped) return;
   if (stroke.pix) { stroke.raw = pt; return pixelMove(pt); }
   const k = 1 - S.smooth / 100 * .9, a = stroke.last;
   const b = {x:a.x + (pt.x - a.x) * k, y:a.y + (pt.y - a.y) * k, p:a.p + (pt.p - a.p) * .5};
@@ -859,10 +998,12 @@ function moveStroke(pt) {
   curveTo(stroke.mid, a, mid, pieceLength(), segment);
   stroke.mid = mid;
   stroke.last = b;
+  watchHold(pt);
 }
 function endStroke(end) {
   if (!stroke) return;
-  if (stroke.pix) pixelMove(end); else curveTo(stroke.mid, stroke.last, {x:end.x, y:end.y, p:stroke.last.p}, pieceLength(), segment);
+  clearTimeout(stroke.hold);
+  if (stroke.pix) pixelMove(end); else if (!stroke.snapped) curveTo(stroke.mid, stroke.last, {x:end.x, y:end.y, p:stroke.last.p}, pieceLength(), segment);
   const s = stroke, r = s.box && intRect(s.box);
   if (r) {
     let before;
@@ -879,6 +1020,7 @@ function endStroke(end) {
 }
 function cancelStroke() {
   if (!stroke) return;
+  clearTimeout(stroke.hold);
   const r = stroke.box && intRect(stroke.box);
   if (r) {
     if (stroke.buffered) sctx.clearRect(r.x, r.y, r.w, r.h);
@@ -964,7 +1106,7 @@ function pushPixels(layer, r, before) {
 function undo() { if (stroke) return; const e = undoStack.pop(); if (!e) return; e.undo(); redoStack.push(e); afterEdit(); }
 function redo() { if (stroke) return; const e = redoStack.pop(); if (!e) return; e.redo(); undoStack.push(e); afterEdit(); }
 function afterEdit() {
-  markAll(); renderLayers(); scheduleSave();
+  markAll(); renderLayers(); scheduleSave(); queueFrame();
   $('#undo').disabled = !undoStack.length;
   $('#redo').disabled = !redoStack.length;
 }
@@ -1060,7 +1202,33 @@ function showColor() {
   $('#hue').value = Math.round(hsv.h);
   $('#chip').style.background = $('#dockChip').style.background = S.color;
   if (document.activeElement !== $('#hex')) $('#hex').value = S.color;
+  if (!harmonyHeld) renderHarmony();
 }
+// colors that go with the current one
+let harmonyHeld = false;
+function harmonyColors(kind, {h, s, v}) {
+  if (kind === 'shades') return [-.45, -.25, 0, .2, .4].map(k => hsvToHex(k < 0 ? {h, s, v:v * (1 + k)} : {h, s:s * (1 - k * 1.6), v:v + (1 - v) * k * 1.6}));
+  const turns = {complement:[0, 180], analogous:[-40, -20, 0, 20, 40], triad:[0, 120, 240]}[kind] || [0, 180];
+  return turns.map(t => hsvToHex({h:(h + t + 360) % 360, s, v}));
+}
+function swatch(c, pick) {
+  const b = document.createElement('button');
+  b.style.background = c; b.title = c; b.setAttribute('aria-label', 'Use color ' + c);
+  b.onclick = () => pick(c);
+  return b;
+}
+function renderHarmony() {
+  // picking from this row keeps the row, so you can try each of its colors
+  const box = $('#harmonyList'), colors = harmonyColors(S.harmony, hsv);
+  // leave unchanged buttons in place, or a tap that also blurs the hex field is lost
+  if (colors.join() === [...box.children].map(c => c.title).join()) return;
+  box.replaceChildren(...colors.map(c => swatch(c, hex => { harmonyHeld = true; setColor(hex); harmonyHeld = false; })));
+}
+$('#harmony').value = S.harmony;
+$('#harmony').onchange = e => { S.harmony = e.target.value; persist(); renderHarmony(); };
+function renderMine() { $('#myColors').replaceChildren(...S.saved.map(c => swatch(c, setColor))); $('#clearColors').hidden = !S.saved.length; }
+$('#saveColor').onclick = () => { S.saved = [S.color, ...S.saved.filter(c => c !== S.color)].slice(0, 16); persist(); renderMine(); };
+$('#clearColors').onclick = () => { S.saved = []; persist(); renderMine(); };
 function setColor(hex, keepHsv) {
   S.color = hex.toLowerCase();
   if (!keepHsv) {
@@ -1180,7 +1348,7 @@ function showTools(open) {
   $('#toolsToggle').setAttribute('aria-expanded', open);
   if (open) showLibrary(false);
 }
-for (const [id, name, run] of [['fx', 'Effects', () => openFx()], ['image', 'Reference picture', () => toggleRef()]]) {
+for (const [id, name, run] of [['fx', 'Effects', () => openFx()], ['image', 'Reference picture', () => toggleRef()], ['play', 'Time-lapse', () => timelapseDialog()]]) {
   const b = document.createElement('button');
   b.className = 'btn'; b.id = 'act-' + id; b.innerHTML = icon(id); b.title = name; b.setAttribute('aria-label', name);
   b.onclick = () => { showTools(false); run(); };
@@ -1619,6 +1787,7 @@ function openStart() {
     <button class="textbtn" id="startSettings" style="margin-right:8px">Settings</button>
     <a class="reflink" id="pinterest" href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer">Find references on Pinterest ↗</a>
     <p style="margin-top:6px">Opens in a new tab, so PAriPaint stays open.</p>
+    <p class="idea" id="daily"></p>
     <h2>Painting</h2><div class="cards">${SIZES.map(([n, w, h]) => card(n, w, h, false)).join('')}</div>
     ${customRow('custom', 2000, 2000, 4096, 'Create custom canvas')}
     <h2>Pixel Studio</h2><p>Hard-edged pixels, a grid, line and shape tools.</p>
@@ -1631,6 +1800,8 @@ function openStart() {
     $('#resume').onclick = closeStart;
   }
   $('#startSettings').onclick = openSettings;
+  $('#daily').textContent = `${catName()}'s idea for today: draw ${IDEAS[today() % IDEAS.length]}.`;
+  $('#daily').hidden = !S.mochi;
   box.querySelectorAll('.card').forEach(b => { b.onclick = () => createCanvas(+b.dataset.w, +b.dataset.h, !!b.dataset.pixel); });
   for (const [id, isPixel] of [['custom', false], ['pix', true]]) $('#' + id).onsubmit = e => {
     e.preventDefault();
@@ -1653,7 +1824,16 @@ const CHEERS = [
   "You put something on a blank canvas that wasn't there before. I think that's pretty great."
 ];
 let lastCheer = -1;
-const catSvg = () => `<svg class="cat" viewBox="0 0 160 144" role="img" aria-label="A smiling orange cat">
+const FURS = {orange:['#f4a259'], black:['#3b3a42', '#ffd24a'], grey:['#9aa0ab'], white:['#e9e4dc'], brown:['#a8744f', '#2a1509'], pink:['#f5b3c4']};
+const IDEAS = ['a teapot that is also a house', 'your favorite snack wearing a hat', 'a fish who is afraid of water', 'the view from a window you miss',
+  'a plant that grows tiny lamps', 'a cat astronaut on a lunch break', 'a city built on a sleeping giant', 'your mood as a weather forecast',
+  'a dragon the size of a teacup', 'a pair of shoes with a story', 'a door that opens onto the sea', 'a robot learning to knit',
+  'a creature made only of circles', 'a market stall on the moon', 'your hand holding something tiny', 'a lighthouse in a jar'];
+const catName = () => (typeof S.catName === 'string' && S.catName.trim().slice(0, 16)) || 'Mochi';
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+const catSvg = () => {
+  const [fur, eye] = FURS[S.catFur] || FURS.orange;
+  return `<svg class="cat" style="--fur:${fur}${eye ? ';--eye:' + eye : ''}" viewBox="0 0 160 144" role="img" aria-label="A smiling cat">
   <path class="tail" d="M112 122q34 6 30-30"/>
   <ellipse class="fur" cx="78" cy="112" rx="42" ry="30"/><ellipse class="light" cx="78" cy="120" rx="22" ry="19"/>
   <path class="fur" d="M36 46L34 8l32 20h24l32-20-2 38z"/><path class="pink" d="M42 32l-1-13 13 8zM114 32l1-13-13 8z"/>
@@ -1662,14 +1842,18 @@ const catSvg = () => `<svg class="cat" viewBox="0 0 160 144" role="img" aria-lab
   <path class="pink" d="M73 69h10l-5 6z"/><path class="dark" d="M78 75q-3 8-11 4M78 75q3 8 11 4"/>
   <path class="dark" d="M38 70l-18-3M39 78l-17 4M118 70l18-3M117 78l17 4"/>
   <ellipse class="light" cx="62" cy="138" rx="12" ry="6"/><ellipse class="light" cx="94" cy="138" rx="12" ry="6"/></svg>`;
+};
 function catDialog() {
   if (stroke) return;
   showLibrary(false); $('#app').dataset.sheet = '';
   let i;
   do i = Math.floor(Math.random() * CHEERS.length); while (i === lastCheer);
   lastCheer = i;
-  openDialog(`${catSvg()}<h2>Mochi says</h2><p id="cheer"></p><div class="foot"><button id="rest">Take a break</button><button class="primary" data-close>Keep drawing</button></div>`, 'catbox');
+  openDialog(`${catSvg()}<h2></h2><p id="cheer"></p><button class="textbtn" id="idea">Give me something to draw</button><div class="foot"><button id="rest">Take a break</button><button class="primary" data-close>Keep drawing</button></div>`, 'catbox');
   $('#cheer').textContent = CHEERS[i];
+  $('#dialog h2').textContent = catName() + ' says';
+  let n = today();
+  $('#idea').onclick = () => { $('#cheer').textContent = 'How about ' + IDEAS[++n % IDEAS.length] + '?'; $('#idea').textContent = 'Another one'; };
   $('#dialog .primary').focus();
   $('#rest').onclick = takeBreak;
 }
@@ -1717,17 +1901,23 @@ function applySettings() {
   const want = S.theme === 'system' ? hostTheme : S.theme === 'custom' ? S.customTone : LOOK_TONES[S.theme] || S.theme;
   if (LOOK_TONES[S.theme] || S.theme === 'custom') root.setAttribute('data-look', S.theme); else root.removeAttribute('data-look');
   if (root.getAttribute('data-theme') !== want) want ? root.setAttribute('data-theme', want) : root.removeAttribute('data-theme');
+  if (/^#[0-9a-f]{6}$/i.test(S.accent)) {
+    const [r, g, b] = hexToRgb(S.accent);
+    root.style.setProperty('--accent', S.accent);
+    root.style.setProperty('--on-accent', r * .299 + g * .587 + b * .114 > 150 ? '#111114' : '#ffffff');
+  } else { root.style.removeProperty('--accent'); root.style.removeProperty('--on-accent'); }
   $('#app').classList.toggle('lefty', S.lefty);
   if (!S.outline) $('#cursor').hidden = true;
   dressLogo();
 }
 const CHECKS = {
-  'Pen and touch':[['pressure', 'Pen pressure'], ['finger', 'Draw with a finger'], ['tapUndo', 'Two-finger tap to undo, three to redo'], ['rotate', 'Rotate the canvas with two fingers']],
-  Interface:[['lefty', 'Left-handed layout (wide screens)'], ['outline', 'Show brush outline'], ['mochi', 'Mochi cheers you up on Exit']]
+  'Pen and touch':[['pressure', 'Pen pressure'], ['finger', 'Draw with a finger'], ['tapUndo', 'Two-finger tap to undo, three to redo'], ['rotate', 'Rotate the canvas with two fingers'], ['quickShape', 'Hold still to snap lines and shapes']],
+  Interface:[['lefty', 'Left-handed layout (wide screens)'], ['outline', 'Show brush outline'], ['mochi', 'Cat helper (cheers and drawing ideas)']]
 };
 const PICKS = {
   theme:['Theme', [['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark'], ['sakura', 'Sakura'], ['lavender', 'Lavender'], ['mint', 'Mint'], ['ocean', 'Ocean'], ['forest', 'Forest'], ['sunset', 'Sunset'], ['pixelated', 'Pixelated (new logo)'], ['arcade', 'Arcade (new logo)'], ['comic', 'Comic (new logo)'], ['chalkboard', 'Chalkboard (new logo)'], ['custom', 'Custom picture']]],
   customTone:['Picture panels', [['light', 'Light'], ['dark', 'Dark']]],
+  catFur:['Cat fur', [['orange', 'Orange'], ['black', 'Black'], ['grey', 'Grey'], ['white', 'White'], ['brown', 'Brown'], ['pink', 'Pink']]],
   curve:['Pressure feel', [[.6, 'Soft'], [1, 'Normal'], [1.7, 'Firm']]],
   undoSteps:['Undo steps', [[20, '20'], [60, '60'], [100, '100']]]
 };
@@ -1758,8 +1948,10 @@ function openSettings() {
   openDialog(`<h2>Settings</h2>
     <fieldset><legend>Pen and touch</legend>${checks('Pen and touch')}${pick('curve')}</fieldset>
     <fieldset><legend>Theme</legend>${pick('theme')}
+      <label class="ctl">Accent color<input type="color" id="set-accent"><button class="textbtn" id="accentReset" title="Use the theme's color">↺</button></label>
       <div><button class="textbtn" id="wallPick">Choose your picture</button><input type="file" id="wallFile" accept="image/*" hidden></div>${pick('customTone')}</fieldset>
     <fieldset><legend>Interface</legend>${checks('Interface')}</fieldset>
+    <fieldset><legend>Your cat</legend><label class="ctl">Name<input class="field" id="set-catName" type="text" maxlength="16"></label>${pick('catFur')}</fieldset>
     <fieldset><legend>History and storage</legend>${pick('undoSteps')}<p id="storageNote"></p></fieldset>
     <fieldset><legend>Keyboard</legend><p>B brush, E eraser, S smudge, G fill, I eyedropper, H move. L R O shapes in Pixel Studio. [ ] size, 0 fit, F flip, Ctrl+Z undo, Ctrl+Shift+Z redo, Ctrl+S save.</p></fieldset>
     <div class="foot"><button id="resetSettings">Reset settings</button><button class="primary" data-close>Done</button></div>`, 'editor');
@@ -1767,7 +1959,8 @@ function openSettings() {
     const el = $('#set-' + key);
     el.value = S[key];
     el.onchange = () => {
-      S[key] = key === 'theme' || key === 'customTone' ? el.value : +el.value; persist(); applySettings();
+      S[key] = ['theme', 'customTone', 'catFur'].includes(key) ? el.value : +el.value; persist(); applySettings();
+      if (key === 'theme') showAccent();
       if (key === 'theme' && el.value === 'custom' && !hasWall) $('#wallFile').click();
     };
   }
@@ -1776,6 +1969,12 @@ function openSettings() {
     el.checked = S[key];
     el.onchange = () => { S[key] = el.checked; persist(); applySettings(); };
   }
+  $('#set-catName').value = catName();
+  $('#set-catName').oninput = e => { S.catName = e.target.value; persist(); };
+  const showAccent = () => { $('#set-accent').value = S.accent || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); };
+  showAccent();
+  $('#set-accent').oninput = e => { S.accent = e.target.value; persist(); applySettings(); };
+  $('#accentReset').onclick = e => { e.preventDefault(); S.accent = ''; persist(); applySettings(); showAccent(); };
   $('#wallPick').onclick = () => $('#wallFile').click();
   $('#wallFile').onchange = async e => {
     const file = e.target.files[0];
@@ -1788,7 +1987,7 @@ function openSettings() {
   };
   $('#storageNote').textContent = db && !docSaveOff ? 'Your artwork and brushes are saved in this browser only.' : 'This browser is not autosaving. Save a PNG and export your brushes.';
   $('#resetSettings').onclick = () => {
-    Object.assign(S, {theme:'system', lefty:false, outline:true, tapUndo:true, rotate:true, curve:1, mochi:true, undoSteps:60, pressure:true, finger:true});
+    Object.assign(S, {theme:'system', lefty:false, outline:true, tapUndo:true, rotate:true, curve:1, mochi:true, undoSteps:60, pressure:true, finger:true, quickShape:true, catName:'Mochi', catFur:'orange', accent:''});
     persist(); applySettings(); closeDialog(); openSettings();
   };
 }
@@ -2077,6 +2276,63 @@ async function restore() {
   return true;
 }
 
+/* ---------- time-lapse ---------- */
+// a small picture of the canvas after each change, kept in memory while the app is open
+const MAX_FRAMES = 160;
+let frames = [], frameTimer = 0;
+function queueFrame() { clearTimeout(frameTimer); frameTimer = setTimeout(takeFrame, 60); }
+function takeFrame() {
+  if (!W || stroke || fxBusy) return;
+  flush();
+  const k = Math.min(1, 540 / Math.max(W, H)), up = pixel ? Math.max(1, Math.floor(540 / Math.max(W, H))) : k;
+  // video needs even sides
+  const c = makeCanvas(Math.max(2, Math.round(W * up / 2) * 2), Math.max(2, Math.round(H * up / 2) * 2)), x = c.getContext('2d');
+  x.imageSmoothingEnabled = !pixel;
+  x.fillStyle = paperOn ? paper : '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(comp, 0, 0, c.width, c.height);
+  frames.push(c);
+  // when full, thin out the middle so the whole session stays covered
+  if (frames.length > MAX_FRAMES) frames = frames.filter((_, i) => i === 0 || i === frames.length - 1 || i % 2 === 0);
+}
+function timelapseDialog() {
+  if (stroke) return;
+  showLibrary(false); $('#app').dataset.sheet = '';
+  if (frames.length < 3) return toast('Paint a few strokes first, then watch them replay.');
+  const list = frames.slice(), wait = clamp(8000 / list.length, 60, 300);
+  const type = window.MediaRecorder && ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  openDialog(`<h2>Time-lapse</h2><p>Your painting since you opened it.</p><canvas id="lapse"></canvas><div class="foot"><button data-close>Close</button>${type ? '<button class="primary" id="lapseSave">Save video</button>' : ''}</div>`);
+  const c = $('#lapse'), x = c.getContext('2d');
+  c.width = list[0].width; c.height = list[0].height;
+  let i = 0, timer = 0, recorder = null;
+  const play = () => {
+    x.drawImage(list[i], 0, 0);
+    const end = i === list.length - 1;
+    timer = setTimeout(() => {
+      if (end && recorder) recorder.stop();
+      i = end ? 0 : i + 1; play();
+    }, end ? 1500 : wait);
+  };
+  onClose = () => { clearTimeout(timer); if (recorder) { recorder.onstop = null; recorder.stop(); } };
+  play();
+  if (!type) return;
+  $('#lapseSave').onclick = () => {
+    const button = $('#lapseSave'), parts = [];
+    button.disabled = true; button.textContent = 'Recording…';
+    clearTimeout(timer); i = 0;
+    const rec = new MediaRecorder(c.captureStream(30), {mimeType:type, videoBitsPerSecond:4e6});
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    rec.onstop = () => {
+      recorder = null;
+      const blob = new Blob(parts, {type}), ext = type.startsWith('video/mp4') ? 'mp4' : 'webm';
+      closeDialog();
+      saveFile(`PAriPaint-timelapse.${ext}`, blob, () => toast('The video could not be saved here.'));
+    };
+    x.drawImage(list[0], 0, 0);
+    rec.start(); recorder = rec;
+    play();
+  };
+}
+
 /* ---------- buttons and keys ---------- */
 $('#undo').onclick = undo;
 $('#redo').onclick = redo;
@@ -2088,7 +2344,7 @@ function flipView() {
   $('#flip').setAttribute('aria-pressed', view.flip); requestRender();
 }
 $('#flip').onclick = flipView;
-$('#mirror').onclick = () => { S.mirror = !S.mirror; $('#mirror').setAttribute('aria-pressed', S.mirror); requestRender(); };
+$('#mirror').onclick = symmetryDialog;
 document.querySelectorAll('[data-act]').forEach(b => { b.onclick = () => layerAction(b.dataset.act); });
 $('#layerOpacity').oninput = e => { layers[active].opacity = e.target.value / 100; markAll(); scheduleSave(); };
 $('#blend').onchange = e => { layers[active].blend = e.target.value; markAll(); scheduleSave(); };
@@ -2129,7 +2385,7 @@ addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 /* ---------- start ---------- */
 async function start() {
   setColor(S.color);
-  renderSwatches();
+  renderSwatches(); renderMine();
   let restored = false;
   try { db = await openDB(); } catch {}
   if (db) {
@@ -2148,6 +2404,7 @@ async function start() {
   if (restored) hideHint();
   $('#undo').disabled = $('#redo').disabled = true;
   hasWork = restored;
+  takeFrame();
   openStart();
   status(db && !docSaveOff ? (restored ? 'Restored your painting' : 'Autosave on') : 'Not autosaving');
 }
