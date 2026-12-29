@@ -10,6 +10,9 @@ Open `index.html` in a browser, or serve the folder to reach it from a phone or 
 
 ## What it does
 
+- **Text and effects:** text on its own layer; blur, color adjustments, pixelate, grain and more
+- **Reference window:** a floating picture you can move, resize, fade, flip, sample colors from or add to the canvas
+- **Toolbar:** folds into one button; a preview shows the brush size while you change it
 - **Logo themes:** Pixelated (with random art facts), Arcade, Comic and Chalkboard
 - **Settings:** color themes or your own background picture, left-handed layout, pressure feel, touch gestures, brush outline, Mochi, undo history, keyboard shortcuts
 - **References:** a Pinterest button on the start menu opens it in a new tab

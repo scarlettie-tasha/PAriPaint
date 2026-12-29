@@ -54,7 +54,7 @@
 /* your own picture: panels turn see-through so it shows */
 :root[data-look="custom"]{--panel:rgba(247,247,248,.84);--stage:transparent}
 :root[data-look="custom"][data-theme="dark"]{--panel:rgba(28,29,33,.82)}
-:root[data-look="custom"] :is(.top,.opts,.tools){background:var(--panel);backdrop-filter:blur(14px)}
+:root[data-look="custom"] :is(.top,.opts,.tools,.dock,#ref){background:var(--panel);backdrop-filter:blur(14px)}
 :root[data-look="custom"] body,:root[data-look="custom"] #start{background:var(--wall) center/cover}
 :root[data-look="custom"] .startbox{background:var(--panel);border-radius:16px;padding:20px}
 :root[data-look="custom"] .library,:root[data-look="custom"] .dialog,:root[data-look="custom"] .side{backdrop-filter:blur(14px)}
@@ -71,8 +71,8 @@ button:disabled{opacity:.35;cursor:default;border-color:transparent}
 [hidden]{display:none!important}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
 
-#app{display:grid;height:100%;min-height:0;grid-template-columns:52px minmax(0,1fr) 256px;
-  grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top top" "opts opts opts" "tools stage side"}
+#app{display:grid;height:100%;min-height:0;grid-template-columns:minmax(0,1fr) 256px;
+  grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "opts opts" "stage side"}
 .top{grid-area:top;display:flex;align-items:center;gap:2px;padding:6px 10px;border-bottom:1px solid var(--line)}
 .brand{font:700 19px/1 var(--display);letter-spacing:-.02em;margin-right:10px}
 .brand b{color:var(--accent);font-weight:700}
@@ -89,8 +89,19 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 input[type=range]{accent-color:var(--accent);width:120px;margin:0}
 input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 
-.tools{grid-area:tools;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-right:1px solid var(--line);overflow:auto;scrollbar-width:none}
-.tools .btn{width:38px;height:38px}
+.tools{grid-area:stage;justify-self:start;align-self:start;z-index:6;margin:8px;max-height:calc(100% - 16px);overflow:auto;scrollbar-width:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
+#toolList{display:flex;flex-direction:column;gap:3px;margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}
+.tools .btn{width:40px;height:40px;display:block}
+#ref{position:fixed;z-index:7;left:72px;top:120px;width:260px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);overflow:hidden}
+#refBar{display:flex;align-items:center;gap:2px;padding:2px 4px 2px 10px;cursor:move;touch-action:none;font-weight:600}
+#refBar span{flex:1}
+#refImg{display:block;width:100%;max-height:60vh;object-fit:contain;background:var(--field)}
+#ref footer{display:flex;align-items:center;gap:8px;padding:6px 26px 6px 8px}
+#ref footer input{flex:1;min-width:0;width:auto}
+#refGrip{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--muted) 55% 62%,transparent 62% 72%,var(--muted) 72% 79%,transparent 79%)}
+#sizeDot{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;background:var(--field);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:12px;min-width:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600}
+.modal.fxmode{background:transparent;align-items:flex-end}
+.dialog.fx{max-height:52%}
 
 .stage{grid-area:stage;position:relative;overflow:hidden;background:var(--stage);touch-action:none;cursor:crosshair}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -199,18 +210,20 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 
 .editor fieldset p{margin:4px 0;color:var(--muted)}
 @media (min-width:761px){
-  #app.lefty{grid-template-columns:256px minmax(0,1fr) 52px;grid-template-areas:"top top top" "opts opts opts" "side stage tools"}
+  #app.lefty{grid-template-columns:256px minmax(0,1fr);grid-template-areas:"top top" "opts opts" "side stage"}
   .lefty .side{border-left:0;border-right:1px solid var(--line)}
-  .lefty .tools{border-right:0;border-left:1px solid var(--line)}
+  .lefty .tools{justify-self:end}
+  .library{margin-left:64px}
+  .lefty .library{margin-right:64px}
   .lefty .library{justify-self:end}
 }
 
 @media (max-width:760px){
   .top .btn{width:28px}
   .brand{font-size:14px!important;margin-right:0!important}
-  .library{position:fixed;left:0;right:0;bottom:calc(51px + env(safe-area-inset-bottom));margin:0;width:auto;max-height:62%;border-radius:12px 12px 0 0}
+  .library{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);margin:0;width:auto;max-height:62%;border-radius:12px 12px 0 0}
   .brushpick{min-width:0}
-  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "opts" "stage" "tools"}
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top" "opts" "stage"}
   .top{padding:4px 6px;gap:0}
   .brand{font-size:16px;margin-right:4px}
   .meta,.sep,.opts .toolname{display:none}
@@ -218,10 +231,10 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
   .opts{padding:6px 10px;gap:6px 14px}
   .opts input[type=range]{width:82px}
   .opts output{min-width:38px}
-  .tools{flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:5px 6px;overflow-x:auto;justify-content:flex-start}
-  .tools .btn{width:40px;height:40px}
-  .dock{position:sticky;right:0;display:flex;gap:4px;margin-left:auto;background:var(--panel);padding-left:6px;border-left:1px solid var(--line)}
-  .side{position:fixed;left:0;right:0;bottom:calc(51px + env(safe-area-inset-bottom));max-height:58%;border-left:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.25);display:none;z-index:10}
+  .dock{grid-area:stage;justify-self:end;align-self:end;z-index:6;margin:8px;display:flex;gap:4px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .dock .btn{width:40px;height:40px}
+  #hint{bottom:66px}
+  .side{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);max-height:58%;border-left:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.25);display:none;z-index:10}
   #app[data-sheet="color"] .side,#app[data-sheet="layers"] .side{display:block}
   #app[data-sheet="color"] #layerSec,#app[data-sheet="layers"] #colorSec{display:none}
 }
@@ -238,6 +251,9 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
   <symbol id="i-ellipse" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="7"/></symbol>
   <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+  <symbol id="i-fx" viewBox="0 0 24 24"><path d="M5 19L15 9M13 7l4 4M19 3v4M17 5h4M6 4v4M4 6h4M19 15v4M17 17h4"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 5 5 2-2 4 4"/><circle cx="15.5" cy="9.5" r="1.4"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 15l9-10 7 6-8 9H8l-4-5zM9 10l7 6M12 20h8"/></symbol>
   <symbol id="i-smudge" viewBox="0 0 24 24"><path d="M10 13V5a2 2 0 014 0v6l4 1.5a2.5 2.5 0 011.5 3L18 21h-7l-5-6 1.5-1.5L10 15"/></symbol>
@@ -295,11 +311,13 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
   </div>
 
   <nav class="tools" id="tools" aria-label="Tools">
-    <div class="dock">
-      <button class="btn" id="colorBtn" aria-label="Color"><span class="chip" id="dockChip" style="display:block;margin:auto;width:24px;height:24px;border-radius:50%"></span></button>
-      <button class="btn" id="layerBtn" aria-label="Layers"><svg class="i"><use href="#i-layers"/></svg></button>
-    </div>
+    <button class="btn" id="toolsToggle" aria-expanded="false" aria-label="Show tools" title="Tools"></button>
+    <div id="toolList" hidden></div>
   </nav>
+  <div class="dock">
+    <button class="btn" id="colorBtn" aria-label="Color"><span class="chip" id="dockChip" style="display:block;margin:auto;width:24px;height:24px;border-radius:50%"></span></button>
+    <button class="btn" id="layerBtn" aria-label="Layers"><svg class="i"><use href="#i-layers"/></svg></button>
+  </div>
 
   <main class="stage" id="stage">
     <canvas id="view" aria-label="Painting canvas"></canvas>
@@ -316,6 +334,14 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
     </div>
     <input type="file" id="brushFile" accept=".json,application/json" hidden>
   </section>
+
+  <section id="ref" aria-label="Reference picture" hidden>
+    <header id="refBar"><span>Reference</span><button class="btn" id="refFlip" aria-label="Flip reference" title="Flip"><svg class="i"><use href="#i-flip"/></svg></button><button class="btn" id="refNew" aria-label="Choose another picture" title="Choose another"><svg class="i"><use href="#i-image"/></svg></button><button class="btn" id="refClose" aria-label="Close reference"><svg class="i"><use href="#i-close"/></svg></button></header>
+    <img id="refImg" alt="Your reference picture" draggable="false">
+    <footer><input type="range" id="refOpacity" min="20" max="100" value="100" aria-label="Reference opacity"><button class="textbtn" id="refPlace">Add to canvas</button></footer>
+    <div id="refGrip" aria-hidden="true"></div>
+  </section>
+  <input type="file" id="refFile" accept="image/*" hidden>
 
   <aside class="side">
     <section class="sec" id="colorSec">
@@ -343,6 +369,9 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
           <option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option>
           <option value="overlay">Overlay</option><option value="soft-light">Soft light</option><option value="darken">Darken</option>
           <option value="lighten">Lighten</option><option value="color-dodge">Color dodge</option><option value="lighter">Add</option>
+          <option value="hard-light">Hard light</option><option value="color-burn">Color burn</option><option value="difference">Difference</option>
+          <option value="exclusion">Exclusion</option><option value="hue">Hue</option><option value="saturation">Saturation</option>
+          <option value="color">Color</option><option value="luminosity">Luminosity</option>
         </select>
       </div>
       <label class="row"><input type="checkbox" id="alphaLock"> Lock transparent pixels</label>
@@ -353,6 +382,7 @@ input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px}
 
 <div id="start" role="dialog" aria-modal="true" aria-label="Start menu" hidden></div>
 <div class="pill" id="toast" role="status" hidden></div>
+<div id="sizeDot" hidden><canvas></canvas><span></span></div>
 <div class="modal" id="modal" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -370,6 +400,7 @@ const TOOLS = {
   ellipse: {name:'Ellipse',   key:'o', pixelOnly:true},
   smudge: {name:'Smudge',     key:'s', size:56, opacity:.8},
   fill:   {name:'Fill',       key:'g'},
+  text:   {name:'Text',       key:'t'},
   pick:   {name:'Eyedropper', key:'i'},
   hand:   {name:'Move view',  key:'h'}
 };
@@ -1060,6 +1091,7 @@ function selectTool(id) {
 }
 function showOptions() {
   const id = S.tool, set = current(), painted = paints(id) && !pixel, stroked = painted || id === 'smudge';
+  $('#toolsToggle').innerHTML = icon(id);
   const drawsPixels = pixel && (paints(id) || TOOLS[id].pixelOnly);
   document.querySelectorAll('[data-tool]').forEach(b => { b.hidden = pixel ? b.dataset.tool === 'smudge' : !!TOOLS[b.dataset.tool].pixelOnly; });
   $('#brushBtn').hidden = !painted; $('#toolName').hidden = painted;
@@ -1082,7 +1114,31 @@ function showOptions() {
   $('#tolerance').value = S.tolerance; $('#tolOut').textContent = S.tolerance;
   $('#sampleAll').checked = S.sampleAll;
 }
-function setSize(px) { current().size = clamp(Math.round(px), 1, pixel ? 32 : 300); showOptions(); persist(); }
+function setSize(px) {
+  current().size = clamp(Math.round(px), 1, pixel ? 32 : 300); showOptions(); persist();
+  showSizeDot(current().size, paints(S.tool) && !pixel ? activeBrush() : null);
+}
+let dotTimer = 0;
+// the brush tip at the size it will have on screen at the current zoom
+function showSizeDot(size, brush) {
+  const box = $('#sizeDot'), c = box.querySelector('canvas'), dpr = window.devicePixelRatio || 1;
+  const real = size * view.scale, d = clamp(real, 1, Math.min(innerWidth, innerHeight) - 120), side = Math.ceil(d) + 4;
+  c.width = c.height = Math.round(side * dpr); c.style.width = c.style.height = side + 'px';
+  const x = c.getContext('2d'), erasing = S.tool === 'eraser';
+  const color = erasing ? '#8a8d96' : S.color, r = d / 2;
+  x.scale(dpr, dpr); x.translate(side / 2, side / 2);
+  if (pixel) { x.fillStyle = color; x.fillRect(-r, -r, d, d); }
+  else {
+    const round = brush ? brush.roundness : 1, angle = brush ? brush.angle * Math.PI / 180 : 0;
+    x.rotate(angle); x.scale(1, round); x.fillStyle = color;
+    if (brush && ((brush.tip === 'image' && tipImages.has(brush.image)) || brush.hardness < .99)) x.drawImage(tipCanvas(brush, color), -r, -r, d, d);
+    else { x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.fill(); }
+    x.strokeStyle = 'rgba(128,128,128,.9)'; x.lineWidth = 1; x.beginPath(); x.arc(0, 0, r, 0, Math.PI * 2); x.stroke();
+  }
+  box.querySelector('span').textContent = size + ' px' + (real > d + 1 ? ' (shown smaller)' : '');
+  box.hidden = false;
+  clearTimeout(dotTimer); dotTimer = setTimeout(() => { box.hidden = true; }, 900);
+}
 $('#size').oninput = e => setSize(pixel ? +e.target.value : sizeFromSlider(+e.target.value));
 for (const key of ['perfect', 'filled', 'grid']) $('#' + key).onchange = e => { S[key] = e.target.checked; persist(); requestRender(); };
 $('#opacity').oninput = e => { current().opacity = e.target.value / 100; showOptions(); persist(); };
@@ -1095,11 +1151,23 @@ for (const [id, t] of Object.entries(TOOLS)) {
   b.title = `${t.name} (${t.key.toUpperCase()})`; b.setAttribute('aria-label', t.name);
   b.onclick = () => {
     const again = S.tool === id && paints(id);
-    selectTool(id); $('#app').dataset.sheet = '';
+    selectTool(id); $('#app').dataset.sheet = ''; showTools(false);
     if (again) showLibrary($('#library').hidden);
   };
-  $('#tools').insertBefore(b, $('.dock'));
+  $('#toolList').append(b);
 }
+function showTools(open) {
+  $('#toolList').hidden = !open;
+  $('#toolsToggle').setAttribute('aria-expanded', open);
+  if (open) showLibrary(false);
+}
+for (const [id, name, run] of [['fx', 'Effects', () => openFx()], ['image', 'Reference picture', () => toggleRef()]]) {
+  const b = document.createElement('button');
+  b.className = 'btn'; b.id = 'act-' + id; b.innerHTML = icon(id); b.title = name; b.setAttribute('aria-label', name);
+  b.onclick = () => { showTools(false); run(); };
+  $('#toolList').append(b);
+}
+$('#toolsToggle').onclick = () => showTools($('#toolList').hidden);
 
 /* ---------- brush library ---------- */
 const MAX_BRUSHES = 100;
@@ -1268,7 +1336,10 @@ function openEditor(source, isNew) {
     $('#c-hardness').disabled = draft.tip === 'image';
   };
   for (const list of Object.values(CONTROLS)) for (const [key, [, , , mul, unit]] of Object.entries(list))
-    $('#c-' + key).oninput = e => { draft[key] = e.target.value / mul; $('#o-' + key).textContent = e.target.value + unit; sample(); };
+    $('#c-' + key).oninput = e => {
+      draft[key] = e.target.value / mul; $('#o-' + key).textContent = e.target.value + unit; sample();
+      if (['size', 'hardness', 'roundness', 'angle'].includes(key)) showSizeDot(Math.round(draft.size), draft);
+    };
   $('#c-name').value = draft.name;
   $('#c-name').oninput = e => { draft.name = e.target.value; };
   $('#c-follow').onchange = e => { draft.follow = e.target.checked; sample(); };
@@ -1361,13 +1432,14 @@ function pair() {
 }
 function begin(e, p) {
   const base = {id:e.pointerId, pointerType:e.pointerType};
-  if (e.button === 1 || spaceDown || S.tool === 'hand' || (e.pointerType === 'touch' && !S.finger)) {
+  if (e.button === 1 || spaceDown || S.tool === 'hand' || (e.pointerType === 'touch' && !S.finger && S.tool !== 'text')) {
     action = {...base, type:'pan', last:p}; return;
   }
   const eraserEnd = e.pointerType === 'pen' && (e.buttons & 32);
   if (e.button > 0 && !eraserEnd) return;
   const q = toDoc(p);
   if (!eraserEnd && (S.tool === 'pick' || e.altKey)) { action = {...base, type:'pick'}; pickAt(q); }
+  else if (!eraserEnd && S.tool === 'text') action = {...base, type:'text', start:p, q};
   else if (!eraserEnd && S.tool === 'fill') action = {...base, type:'fill', start:p, q};
   else if (startStroke({...q, p:pressureOf(e)}, eraserEnd ? 'eraser' : S.tool)) { action = {...base, type:'draw'}; hideHint(); }
 }
@@ -1376,7 +1448,7 @@ stage.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   $('#app').dataset.sheet = '';
-  showLibrary(false);
+  showLibrary(false); showTools(false);
   try { stage.setPointerCapture(e.pointerId); } catch {}
   const p = local(e);
   if (e.pointerType === 'pen') {
@@ -1435,6 +1507,7 @@ function release(e, cancelled) {
     const p = local(e);
     if (action.type === 'draw') cancelled ? cancelStroke() : endStroke(toDoc(p));
     else if (!cancelled && action.type === 'fill' && Math.hypot(p.x - action.start.x, p.y - action.start.y) < 12) floodFill(action.q);
+    else if (!cancelled && action.type === 'text' && Math.hypot(p.x - action.start.x, p.y - action.start.y) < 12) textDialog(action.q);
     else if (action.type === 'pick' && S.tool === 'pick') selectTool(lastPaint);
     action = null;
   }
@@ -1486,11 +1559,14 @@ function toast(msg) {
   t.textContent = msg; t.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
 }
+let onClose = null;
 function openDialog(html, kind = '') {
+  onClose?.(); onClose = null;
+  $('#modal').classList.toggle('fxmode', kind === 'fx');
   $('#dialog').innerHTML = html; $('#dialog').className = 'dialog ' + kind; $('#modal').hidden = false;
   $('#dialog').scrollTop = 0; $('#dialog').querySelector('button,input')?.focus({preventScroll:true});
 }
-function closeDialog() { $('#modal').hidden = true; $('#dialog').textContent = ''; }
+function closeDialog() { onClose?.(); onClose = null; $('#modal').hidden = true; $('#dialog').textContent = ''; }
 $('#modal').addEventListener('click', e => { if ((e.target.id === 'modal' && !$('#dialog').classList.contains('editor')) || e.target.dataset.close !== undefined) closeDialog(); });
 
 /* ---------- start menu ---------- */
@@ -1699,6 +1775,195 @@ function openSettings() {
 $('#settings').onclick = openSettings;
 applySettings();
 
+/* ---------- text ---------- */
+const FONTS = {Sans:"'Figtree',system-ui,sans-serif", Serif:"Georgia,'Times New Roman',serif", Mono:'ui-monospace,Menlo,monospace',
+  Rounded:"'Bricolage Grotesque',system-ui,sans-serif", Handwritten:"'Gochi Hand',cursive"};
+// put something on its own new layer, as one undo step
+function addLayerWith(name, paint) {
+  if (layers.length >= MAX_LAYERS) { toast(`This prototype holds up to ${MAX_LAYERS} layers.`); return false; }
+  const l = makeLayer(name), at = active + 1;
+  paint(l.ctx);
+  insertAt(l, at);
+  push({bytes:W * H * 4, undo:() => removeAt(at), redo:() => insertAt(l, at)});
+  hideHint(); afterEdit();
+  return true;
+}
+function textDialog(q) {
+  openDialog(`<h2>Add text</h2><textarea class="field" id="tText" rows="3" maxlength="500" placeholder="Type here" style="height:80px"></textarea>
+    <label class="ctl">Font<select class="field" id="tFont">${Object.keys(FONTS).map(f => `<option>${f}</option>`).join('')}</select></label>
+    <label class="ctl">Size<input class="field" id="tSize" type="number" min="5" max="800" value="${pixel ? 10 : Math.round(Math.min(W, H) / 12)}"></label>
+    <label><input type="checkbox" id="tBold"> Bold</label><label><input type="checkbox" id="tItalic"> Italic</label>
+    <p>It uses your current color and goes on a new layer, starting where you tapped.</p>
+    <div class="foot"><button data-close>Cancel</button><button class="primary" id="tAdd">Add text</button></div>`, 'editor');
+  $('#tAdd').onclick = async () => {
+    const text = $('#tText').value;
+    if (!text.trim()) return toast('Type some text first.');
+    const size = clamp(+$('#tSize').value || 40, 5, 800);
+    const font = `${$('#tItalic').checked ? 'italic ' : ''}${$('#tBold').checked ? '700 ' : ''}${size}px ${FONTS[$('#tFont').value]}`;
+    closeDialog();
+    try { await document.fonts.load(font); } catch {}
+    addLayerWith(text.trim().slice(0, 20), x => {
+      x.font = font; x.textBaseline = 'top'; x.fillStyle = S.color;
+      text.split('\n').forEach((line, i) => x.fillText(line, Math.round(q.x), Math.round(q.y + i * size * 1.2)));
+      if (pixel) { // keep pixel art hard-edged
+        const img = x.getImageData(0, 0, W, H);
+        for (let i = 3; i < img.data.length; i += 4) img.data[i] = img.data[i] > 110 ? 255 : 0;
+        x.putImageData(img, 0, 0);
+      }
+    });
+  };
+}
+
+/* ---------- effects ---------- */
+const FX = {
+  blur:['Blur', 1, 40, 8], brightness:['Brightness', -100, 100, 20], contrast:['Contrast', -100, 100, 25], saturation:['Saturation', -100, 100, 40],
+  hue:['Hue shift', -180, 180, 60], grayscale:['Black and white', 0, 100, 100], sepia:['Sepia', 0, 100, 100], invert:['Invert', 0, 100, 100],
+  pixelate:['Pixelate', 2, 64, 10], noise:['Grain', 1, 100, 25]
+};
+let fxBusy = false;
+function blurPixels(d, w, h, radius) {
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; d[i] *= a; d[i + 1] *= a; d[i + 2] *= a; }
+  const tmp = new Uint8ClampedArray(d.length), n = radius * 2 + 1;
+  const pass = (src, dst, len, lines, step, lineStep) => {
+    for (let l = 0; l < lines; l++) for (let c = 0; c < 4; c++) {
+      const at = i => src[l * lineStep + clamp(i, 0, len - 1) * step + c];
+      let sum = 0;
+      for (let i = -radius; i <= radius; i++) sum += at(i);
+      for (let i = 0; i < len; i++) { dst[l * lineStep + i * step + c] = sum / n; sum += at(i + radius + 1) - at(i - radius); }
+    }
+  };
+  for (let k = 0; k < 2; k++) { pass(d, tmp, w, h, 4, w * 4); pass(tmp, d, h, w, w * 4, 4); }
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; if (a) { d[i] /= a; d[i + 1] /= a; d[i + 2] /= a; } }
+}
+function runFx(kind, v, src, lock) {
+  const out = new ImageData(new Uint8ClampedArray(src.data), src.width, src.height), d = out.data, w = src.width, h = src.height, k = v / 100;
+  if (kind === 'blur') blurPixels(d, w, h, v);
+  else if (kind === 'pixelate') {
+    for (let y = 0; y < h; y += v) for (let x = 0; x < w; x += v) {
+      let r = 0, g = 0, b = 0, a = 0, n = 0;
+      for (let j = y; j < Math.min(h, y + v); j++) for (let i = x; i < Math.min(w, x + v); i++) {
+        const o = (j * w + i) * 4, al = src.data[o + 3];
+        r += src.data[o] * al; g += src.data[o + 1] * al; b += src.data[o + 2] * al; a += al; n++;
+      }
+      for (let j = y; j < Math.min(h, y + v); j++) for (let i = x; i < Math.min(w, x + v); i++) {
+        const o = (j * w + i) * 4;
+        d[o] = a ? r / a : 0; d[o + 1] = a ? g / a : 0; d[o + 2] = a ? b / a : 0; d[o + 3] = a / n;
+      }
+    }
+  } else {
+    const c = Math.cos(v * Math.PI / 180), s = Math.sin(v * Math.PI / 180), contrast = (1 + k) / (1.001 - k);
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      let r = d[i], g = d[i + 1], b = d[i + 2];
+      const gray = .299 * r + .587 * g + .114 * b;
+      if (kind === 'brightness') { r += 255 * k; g += 255 * k; b += 255 * k; }
+      else if (kind === 'contrast') { r = (r - 128) * contrast + 128; g = (g - 128) * contrast + 128; b = (b - 128) * contrast + 128; }
+      else if (kind === 'saturation') { r = gray + (r - gray) * (1 + k); g = gray + (g - gray) * (1 + k); b = gray + (b - gray) * (1 + k); }
+      else if (kind === 'grayscale') { r += (gray - r) * k; g += (gray - g) * k; b += (gray - b) * k; }
+      else if (kind === 'sepia') { r += (gray + 40 - r) * k; g += (gray + 15 - g) * k; b += (gray - 25 - b) * k; }
+      else if (kind === 'invert') { r += (255 - 2 * r) * k; g += (255 - 2 * g) * k; b += (255 - 2 * b) * k; }
+      else if (kind === 'noise') { const e = (noise[(i >> 2) % noise.length] - 150) * k; r += e; g += e; b += e; }
+      else {
+        const r2 = r * (.213 + c * .787 - s * .213) + g * (.715 - c * .715 - s * .715) + b * (.072 - c * .072 + s * .928);
+        const g2 = r * (.213 - c * .213 + s * .143) + g * (.715 + c * .285 + s * .140) + b * (.072 - c * .072 - s * .283);
+        b = r * (.213 - c * .213 - s * .787) + g * (.715 - c * .715 + s * .715) + b * (.072 + c * .928 + s * .072);
+        r = r2; g = g2;
+      }
+      d[i] = r; d[i + 1] = g; d[i + 2] = b;
+    }
+  }
+  if (lock) for (let i = 3; i < d.length; i += 4) d[i] = src.data[i];
+  return out;
+}
+function openFx() {
+  if (stroke) return;
+  const layer = layers[active];
+  if (!layer.visible) return toast('This layer is hidden. Show it to add an effect.');
+  openDialog(`<h2>Effects</h2><p>Applies to the layer you have selected.</p>
+    <label class="ctl">Effect<select class="field" id="fxKind">${Object.entries(FX).map(([k, f]) => `<option value="${k}">${f[0]}</option>`).join('')}</select></label>
+    <label class="ctl">Amount<input type="range" id="fxAmount"><output id="fxOut"></output></label>
+    <div class="foot"><button data-close>Cancel</button><button class="primary" id="fxApply">Apply</button></div>`, 'fx');
+  const before = layer.ctx.getImageData(0, 0, W, H);
+  let timer = 0, applied = false;
+  const preview = () => { timer = 0; layer.ctx.putImageData(runFx($('#fxKind').value, +$('#fxAmount').value, before, layer.lock), 0, 0); markAll(); };
+  const queue = () => { $('#fxOut').textContent = $('#fxAmount').value; clearTimeout(timer); timer = setTimeout(preview, 60); };
+  const setup = () => { const [, min, max, start] = FX[$('#fxKind').value], a = $('#fxAmount'); a.min = min; a.max = max; a.value = start; queue(); };
+  fxBusy = true;
+  onClose = () => {
+    clearTimeout(timer); fxBusy = false;
+    if (!applied) { layer.ctx.putImageData(before, 0, 0); markAll(); }
+    else afterEdit();
+  };
+  $('#fxKind').onchange = setup;
+  $('#fxAmount').oninput = queue;
+  $('#fxApply').onclick = () => {
+    clearTimeout(timer); preview();
+    pushPixels(layer, {x:0, y:0, w:W, h:H}, before);
+    applied = true; closeDialog();
+  };
+  setup();
+}
+
+/* ---------- reference picture ---------- */
+let refBitmap = null, refFlipped = false;
+function placeRef(left, top) {
+  const r = $('#ref');
+  r.style.left = clamp(left, 0, Math.max(0, innerWidth - r.offsetWidth)) + 'px';
+  r.style.top = clamp(top, 0, Math.max(0, innerHeight - 60)) + 'px';
+}
+function toggleRef() {
+  if (!refBitmap) return $('#refFile').click();
+  $('#ref').hidden = !$('#ref').hidden;
+}
+$('#refFile').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    refBitmap = await createImageBitmap(file);
+    URL.revokeObjectURL($('#refImg').src);
+    $('#refImg').src = URL.createObjectURL(file);
+    refFlipped = false; $('#refImg').style.transform = '';
+    $('#ref').hidden = false;
+    $('#ref').style.width = Math.min(260, innerWidth - 80) + 'px';
+    placeRef($('#ref').offsetLeft, $('#ref').offsetTop);
+  } catch { toast('That picture could not be opened. Try a JPG or PNG.'); }
+};
+$('#refClose').onclick = () => { $('#ref').hidden = true; };
+$('#refNew').onclick = () => $('#refFile').click();
+$('#refFlip').onclick = () => { refFlipped = !refFlipped; $('#refImg').style.transform = refFlipped ? 'scaleX(-1)' : ''; };
+$('#refOpacity').oninput = e => { $('#ref').style.opacity = e.target.value / 100; };
+$('#refPlace').onclick = () => addLayerWith('Picture', x => {
+  const k = Math.min(W / refBitmap.width, H / refBitmap.height), w = refBitmap.width * k, h = refBitmap.height * k;
+  if (refFlipped) x.setTransform(-1, 0, 0, 1, W, 0);
+  x.imageSmoothingEnabled = !pixel;
+  x.drawImage(refBitmap, (W - w) / 2, (H - h) / 2, w, h);
+  x.setTransform(1, 0, 0, 1, 0, 0);
+});
+// with the eyedropper, tapping the reference picks its color
+$('#refImg').addEventListener('pointerdown', e => {
+  if (S.tool !== 'pick' || !refBitmap) return;
+  const r = e.target.getBoundingClientRect(), k = Math.min(r.width / refBitmap.width, r.height / refBitmap.height);
+  let x = (e.clientX - r.left - (r.width - refBitmap.width * k) / 2) / k;
+  const y = (e.clientY - r.top - (r.height - refBitmap.height * k) / 2) / k;
+  if (refFlipped) x = refBitmap.width - x;
+  if (x < 0 || y < 0 || x >= refBitmap.width || y >= refBitmap.height) return;
+  const c = makeCanvas(1, 1), cx = c.getContext('2d');
+  cx.drawImage(refBitmap, Math.floor(x), Math.floor(y), 1, 1, 0, 0, 1, 1);
+  const px = cx.getImageData(0, 0, 1, 1).data;
+  if (px[3]) { setColor('#' + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, '0')).join('')); selectTool(lastPaint); }
+});
+function dragRef(handle, move) {
+  handle.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    e.preventDefault(); handle.setPointerCapture(e.pointerId);
+    const r = $('#ref'), from = {x:e.clientX, y:e.clientY, left:r.offsetLeft, top:r.offsetTop, width:r.offsetWidth};
+    handle.onpointermove = ev => { if (handle.hasPointerCapture(ev.pointerId)) move(from, ev.clientX - from.x, ev.clientY - from.y); };
+  });
+}
+dragRef($('#refBar'), (f, dx, dy) => placeRef(f.left + dx, f.top + dy));
+dragRef($('#refGrip'), (f, dx) => { $('#ref').style.width = clamp(f.width + dx, 160, innerWidth - f.left) + 'px'; });
+
 /* ---------- saving files ---------- */
 const toBlob = c => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('encode failed')), 'image/png'));
 const downloads = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
@@ -1756,6 +2021,7 @@ function scheduleSave() {
 }
 async function saveNow() {
   clearTimeout(saveTimer); saveTimer = 0;
+  if (fxBusy) return; // never save an unapplied effect preview
   const seq = ++saveSeq;
   try {
     const head = {w:W, h:H, pixel, paper, paperOn, active, layerSeq};
